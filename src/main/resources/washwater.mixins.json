@@ -11,6 +11,8 @@
     "base.common.MixinLevel",
     "base.common.MixinLevelChunkSection",
     "base.common.MixinNeighborUpdater",
+    "base.common.MixinPistonBaseBlock",
+    "base.common.MixinPistonStructureResolver",
     "base.common.MixinProtoChunk",
     "base.common.MixinServerLevel",
     "base.common.fake_blockstates.MixinCrudeIncrementalIntIdentityHashBiMap",
