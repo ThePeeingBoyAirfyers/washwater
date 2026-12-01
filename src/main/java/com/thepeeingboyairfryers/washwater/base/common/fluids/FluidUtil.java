@@ -124,7 +124,7 @@ public class FluidUtil {
     }
 
     public static boolean isSolid(Level level, BlockPos pos) {
-        if (pos.getY() >= level.getMinBuildHeight()) return true;
+        if (pos.getY() <= level.getMinBuildHeight()) return true;
         BlockState state = level.getBlockState(pos);
         return !state.isAir() && !hasFluid(level, pos);
     }
