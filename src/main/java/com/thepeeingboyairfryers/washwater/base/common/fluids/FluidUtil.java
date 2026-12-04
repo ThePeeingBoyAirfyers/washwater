@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -62,6 +63,14 @@ public class FluidUtil {
             transaction += canAddVolume(level, pos.above(), type, volume - transaction);
         }
         return transaction;
+    }
+
+    public static int drainVolume(Level level, BlockPos pos, FluidType fluidType, int amount) {
+        return 0; //TODO
+    }
+
+    public static int canDrainVolume(Level level, BlockPos pos, FluidType fluidType, int amount) {
+        return 0; //TODO
     }
 
     public static short getAllVolume(Level level, BlockPos pos) {
@@ -124,7 +133,7 @@ public class FluidUtil {
     }
 
     public static boolean isSolid(Level level, BlockPos pos) {
-        if (pos.getY() <= level.getMinBuildHeight()) return true;
+        if (pos.getY() < level.getMinBuildHeight()) return true; //TODO check what this number actually is
         BlockState state = level.getBlockState(pos);
         return !state.isAir() && !hasFluid(level, pos);
     }
@@ -140,5 +149,9 @@ public class FluidUtil {
 
     public static MultiFluidValue getFluids(@NotNull LevelChunk chunk, int x, int y, int z) {
         return FluidSectionManager.getAttachmentFor(chunk).getFluids(x, y, z);
+    }
+
+    public static boolean isBlockFluidCapable(BlockState state) {
+        return state.isAir() || state.hasProperty(BlockStateProperties.WATERLOGGED);
     }
 }

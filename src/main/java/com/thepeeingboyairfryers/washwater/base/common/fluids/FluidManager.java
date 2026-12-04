@@ -4,11 +4,13 @@ import com.thepeeingboyairfryers.washwater.base.common.storage.attachment.Fluids
 import com.thepeeingboyairfryers.washwater.base.common.storage.attachment.WWAttachments;
 import com.thepeeingboyairfryers.washwater.util.WWFluidState;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
@@ -79,5 +81,9 @@ public class FluidManager {
         if (event.getLevel() instanceof ServerLevel level && level.getServer().overworld() == level) {
             setFluidsIndexation(level.getData(WWAttachments.FLUIDS_INDEXATION.get()));
         }
+    }
+
+    public static Fluid getFluidForType(FluidType fluidType) {
+        return BuiltInRegistries.FLUID.stream().filter(f -> f.getFluidType() == fluidType).findAny().orElseThrow();
     }
 }
