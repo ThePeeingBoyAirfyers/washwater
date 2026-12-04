@@ -17,6 +17,10 @@ public class WaterDisplacement {
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final int MAX_DISPLACEMENT_RANGE = 8; //TODO config
 
+    private static List<Direction> firstOrder()  { return new ArrayList<>(List.of(Direction.DOWN)); }
+    private static List<Direction> secondOrder() { return new ArrayList<>(List.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)); }
+    private static List<Direction> thirdOrder()  { return new ArrayList<>(List.of(Direction.UP)); }
+
     private WaterDisplacement() {
         throw new AssertionError();
     }
@@ -32,14 +36,21 @@ public class WaterDisplacement {
             fluid = fluidEntry;
         }
         int initialVolume = fluid.volume();
-        List<Direction> viableDirections = findViableDirections(level, pos);
         int remainder = initialVolume;
 
+        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, firstOrder());
+        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, secondOrder());
+        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, thirdOrder());
+
+        return new DisplacementPlan(remainder, type, entries);
+    }
+
+    public static int planDisplacementInDirections(Level level, BlockPos pos, FluidType type, int remainder, List<DisplacementEntry> entries, List<Direction> viableDirections) {
         while (remainder > 0 && !viableDirections.isEmpty()) {
             Direction biasDir = PseudoRandom.getRandomElement(viableDirections);
             Iterator<Direction> dirIterator = viableDirections.iterator();
             int theoreticalCut = remainder / viableDirections.size();
-            int theoreticalCutBias = theoreticalCut + (initialVolume % viableDirections.size());
+            int theoreticalCutBias = theoreticalCut + (remainder % viableDirections.size());
 
             while (dirIterator.hasNext()) {
                 Direction dir = dirIterator.next();
@@ -53,8 +64,7 @@ public class WaterDisplacement {
                 remainder -= cut - cutRemainder;
             }
         }
-
-        return new DisplacementPlan(remainder, type, entries);
+        return remainder;
     }
 
     public static void applyDisplacements(Level level, DisplacementPlan plan) {
@@ -63,17 +73,6 @@ public class WaterDisplacement {
             if (applied < entry.displacement)
                 throw new IllegalStateException("Displacement failed");
         }
-    }
-
-    private static List<Direction> findViableDirections(Level level, BlockPos pos) {
-        List<Direction> viableDirections = new ArrayList<>(0);
-
-        for (Direction dir : DIRECTIONS) {
-            if (!FluidUtil.isSolid(level, pos.relative(dir))) {
-                viableDirections.add(dir);
-            }
-        }
-        return viableDirections;
     }
 
     private static int displaceInDirection(Level level, BlockPos pos, List<DisplacementEntry> entries, FluidType type, Direction dir, int cut) {
