@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
@@ -17,6 +18,15 @@ public class WaterDisplacement {
     private static final Direction[] DIRECTIONS = Direction.values();
 
     public static final int maxDisplacementRange = 8;
+
+/*    public static final List<Direction> firstOrderDisplacementDirections = new ArrayList<>(List.of(Direction.DOWN));
+    public static final List<Direction> secondOrderDisplacementDirections = Direction.Plane.HORIZONTAL.stream().toList();
+    public static final List<Direction> thirdOrderDisplacementDirections = new ArrayList<>(List.of(Direction.UP));*/
+
+    private static List<Direction> firstOrder()  { return new ArrayList<>(List.of(Direction.DOWN)); }
+    private static List<Direction> secondOrder() { return new ArrayList<>(List.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)); }
+    private static List<Direction> thirdOrder()  { return new ArrayList<>(List.of(Direction.UP)); }
+
 
 
     public static DisplacementPlan planFluidDisplacements(Level level, BlockPos pos) {
@@ -30,37 +40,35 @@ public class WaterDisplacement {
             fluid = fluidEntry;
         }
         int initialVolume = fluid.volume();
-        List<Direction> viableDirections = new ArrayList<>();
         int remainder = initialVolume;
 
-        for (int i = 0; i < 3; i++) {
-            viableDirections = switch (i) {
-                case 0 -> checkIfDirectionIsViable(level, pos, Direction.DOWN);
-                case 1 -> createAndFillViableDirectionList(level, pos);
-                case 2 -> checkIfDirectionIsViable(level, pos, Direction.UP);
-                default -> viableDirections;
-            };
-            while (remainder > 0 && !viableDirections.isEmpty()) {
-                Direction biasDir = PseudoRandom.getRandomElement(viableDirections);
-                Iterator<Direction> dirIterator = viableDirections.iterator();
-                int theoreticalCut = remainder / viableDirections.size();
-                int theoreticalCutBias = theoreticalCut + (remainder % viableDirections.size());
-
-                while (dirIterator.hasNext()) {
-                    Direction dir = dirIterator.next();
-                    int cut = dir == biasDir ? theoreticalCutBias : theoreticalCut;
-                    int cutRemainder = displaceInDirection(level, pos, entries, type, dir, cut);
-
-                    if (cutRemainder > 0) {
-                        dirIterator.remove();
-                    }
-
-                    remainder -= cut - cutRemainder;
-                }
-            }
-        }
+        remainder = doThing(level, pos, type, remainder, entries, firstOrder());
+        remainder = doThing(level, pos, type, remainder, entries, secondOrder());
+        remainder = doThing(level, pos, type, remainder, entries, thirdOrder());
 
         return new DisplacementPlan(remainder, type, entries);
+    }
+
+    public static int doThing(Level level, BlockPos pos, FluidType type, int remainder, List<DisplacementEntry> entries, List<Direction> viableDirections) {
+        while (remainder > 0 && !viableDirections.isEmpty()) {
+            Direction biasDir = PseudoRandom.getRandomElement(viableDirections);
+            Iterator<Direction> dirIterator = viableDirections.iterator();
+            int theoreticalCut = remainder / viableDirections.size();
+            int theoreticalCutBias = theoreticalCut + (remainder % viableDirections.size());
+
+            while (dirIterator.hasNext()) {
+                Direction dir = dirIterator.next();
+                int cut = dir == biasDir ? theoreticalCutBias : theoreticalCut;
+                int cutRemainder = displaceInDirection(level, pos, entries, type, dir, cut);
+
+                if (cutRemainder > 0) {
+                    dirIterator.remove();
+                }
+
+                remainder -= cut - cutRemainder;
+            }
+        }
+        return remainder;
     }
 
     public static void applyDisplacements(Level level, DisplacementPlan plan) {
@@ -76,7 +84,7 @@ public class WaterDisplacement {
     private static List<Direction> createAndFillViableDirectionList(Level level, BlockPos pos) {
         List<Direction> viableDirections = new ArrayList<>(0);
 
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
+        for (Direction dir : DIRECTIONS) {
             if (!FluidUtil.isSolid(level, pos.relative(dir))) {
                 viableDirections.add(dir);
             }
@@ -91,7 +99,7 @@ public class WaterDisplacement {
         }
         return viableDirections;
     }
-    
+
     private static int displaceInDirection(Level level, BlockPos pos, List<DisplacementEntry> entries, FluidType type, Direction dir, int cut) {
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         int cutRemainder = cut;
