@@ -195,7 +195,7 @@ publishing {
         register('mavenJava', MavenPublication) {
             from components.java
             groupId = "com.ewoudje"
-            artifactId = "ww-core"
+            artifactId = "washwater"
             version = mod_version
         }
     }
