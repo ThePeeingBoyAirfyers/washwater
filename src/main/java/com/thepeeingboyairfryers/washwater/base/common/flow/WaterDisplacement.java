@@ -17,10 +17,6 @@ public class WaterDisplacement {
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final int MAX_DISPLACEMENT_RANGE = 8; //TODO config
 
-    private static List<Direction> firstOrder()  { return new ArrayList<>(List.of(Direction.DOWN)); }
-    private static List<Direction> secondOrder() { return new ArrayList<>(List.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)); }
-    private static List<Direction> thirdOrder()  { return new ArrayList<>(List.of(Direction.UP)); }
-
     private WaterDisplacement() {
         throw new AssertionError();
     }
@@ -38,9 +34,9 @@ public class WaterDisplacement {
         int initialVolume = fluid.volume();
         int remainder = initialVolume;
 
-        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, firstOrder());
-        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, secondOrder());
-        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, thirdOrder());
+        remainder = displaceInDirection(level, pos, entries, type, Direction.DOWN, remainder);
+        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, findViableHorizontalDirections(level, pos));
+        remainder = displaceInDirection(level, pos, entries, type, Direction.UP, remainder);
 
         return new DisplacementPlan(remainder, type, entries);
     }
@@ -73,6 +69,16 @@ public class WaterDisplacement {
             if (applied < entry.displacement)
                 throw new IllegalStateException("Displacement failed");
         }
+    }
+
+    private static List<Direction> findViableHorizontalDirections(Level level, BlockPos pos) {
+        List<Direction> viableDirections = new ArrayList<>(0);
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (!FluidUtil.isSolid(level, pos.relative(dir))) {
+                viableDirections.add(dir);
+            }
+        }
+        return viableDirections;
     }
 
     private static int displaceInDirection(Level level, BlockPos pos, List<DisplacementEntry> entries, FluidType type, Direction dir, int cut) {
