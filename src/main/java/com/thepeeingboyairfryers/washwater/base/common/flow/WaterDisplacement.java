@@ -32,14 +32,21 @@ public class WaterDisplacement {
             fluid = fluidEntry;
         }
         int initialVolume = fluid.volume();
-        List<Direction> viableDirections = findViableDirections(level, pos);
         int remainder = initialVolume;
 
+        remainder = displaceInDirection(level, pos, entries, type, Direction.DOWN, remainder);
+        remainder = planDisplacementInDirections(level, pos, type, remainder, entries, findViableHorizontalDirections(level, pos));
+        remainder = displaceInDirection(level, pos, entries, type, Direction.UP, remainder);
+
+        return new DisplacementPlan(remainder, type, entries);
+    }
+
+    public static int planDisplacementInDirections(Level level, BlockPos pos, FluidType type, int remainder, List<DisplacementEntry> entries, List<Direction> viableDirections) {
         while (remainder > 0 && !viableDirections.isEmpty()) {
             Direction biasDir = PseudoRandom.getRandomElement(viableDirections);
             Iterator<Direction> dirIterator = viableDirections.iterator();
             int theoreticalCut = remainder / viableDirections.size();
-            int theoreticalCutBias = theoreticalCut + (initialVolume % viableDirections.size());
+            int theoreticalCutBias = theoreticalCut + (remainder % viableDirections.size());
 
             while (dirIterator.hasNext()) {
                 Direction dir = dirIterator.next();
@@ -53,8 +60,7 @@ public class WaterDisplacement {
                 remainder -= cut - cutRemainder;
             }
         }
-
-        return new DisplacementPlan(remainder, type, entries);
+        return remainder;
     }
 
     public static void applyDisplacements(Level level, DisplacementPlan plan) {
@@ -65,10 +71,9 @@ public class WaterDisplacement {
         }
     }
 
-    private static List<Direction> findViableDirections(Level level, BlockPos pos) {
+    private static List<Direction> findViableHorizontalDirections(Level level, BlockPos pos) {
         List<Direction> viableDirections = new ArrayList<>(0);
-
-        for (Direction dir : DIRECTIONS) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
             if (!FluidUtil.isSolid(level, pos.relative(dir))) {
                 viableDirections.add(dir);
             }
