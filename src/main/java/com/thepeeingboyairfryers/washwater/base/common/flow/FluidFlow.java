@@ -55,10 +55,7 @@ public class FluidFlow {
         int volume = equalizeWater(self.forFluid(type), true);
 
         //Delete water at world bottom (void)
-        if (underY == region.getMinBuildHeight()) {
-            region.setVolume(selfPos, fluid(0));
-            return 0;
-        }
+        if (underY <= region.getMinBuildHeight()) return 0;
 
         var transaction = Math.min(volume, WaterInfo.VOLUME_PER_BLOCK - underVolume);
 

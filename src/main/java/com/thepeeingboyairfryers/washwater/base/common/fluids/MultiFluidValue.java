@@ -45,6 +45,7 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
 
     static @NotNull MultiFluidValue single(@NotNull FluidType fluidType, short volume) {
         if (volume == 0) return EMPTY;
+        if (volume < 0) throw new IllegalArgumentException("Negative volume");
         return new SingleFluidValue(fluidType, volume);
     }
 

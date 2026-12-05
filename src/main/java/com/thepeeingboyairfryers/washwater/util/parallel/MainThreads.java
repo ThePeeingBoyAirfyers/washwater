@@ -53,4 +53,10 @@ public class MainThreads {
 
         return chunkBuildThreads.contains(Thread.currentThread());
     }
+
+    public static void reset() {
+        renderThread = -1;
+        serverThread = -1;
+        chunkBuildThreads.clear();
+    }
 }

@@ -23,10 +23,7 @@ public class FluidUtil {
     }
 
     public static int addVolume(Level level, BlockPos pos, FluidType type, int volume) {
-
-        if (canAddVolume(level, pos, type, volume) == 0) {
-            return 0;
-        }
+        if (canAddVolume(level, pos, type, volume) == 0) return 0;
 
         short oldVolume = getAllVolume(level, pos);
         short spaceLeft = (short) (VOLUME_OF_BLOCK - oldVolume);
@@ -46,8 +43,8 @@ public class FluidUtil {
     }
 
     public static int canAddVolume(Level level, BlockPos pos, FluidType type, int volume) {
-
         if (pos.getY() < level.getMinBuildHeight() || pos.getY() > level.getMaxBuildHeight()) return 0;
+        if (volume < 0) throw new IllegalArgumentException("Negative volume");
         if (volume == 0) return 0;
         if (FluidUtil.isSolid(level, pos)) return 0;
 
@@ -65,12 +62,47 @@ public class FluidUtil {
         return transaction;
     }
 
-    public static int drainVolume(Level level, BlockPos pos, FluidType fluidType, int amount) {
-        return 0; //TODO
+    public static int drainVolume(Level level, BlockPos pos, FluidType fluidType, int volume) {
+        int canDrainVolume = canDrainVolume(level, pos, fluidType, volume);
+        if (canDrainVolume == 0) return 0;
+
+        var chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        var fluidChunk = FluidSectionManager.getAttachmentFor(chunk);
+
+        MultiFluidValue value = fluidChunk.getFluids(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+        int newVolume = value.forFluid(fluidType) - canDrainVolume;
+        if (newVolume < 0)
+            throw new IllegalStateException("canDrainVolume gave us a wrong value");
+
+        MultiFluidValue result = value.setFluid(fluidType, (short) newVolume);
+        fluidChunk.setVolume(pos.getX() & 15, pos.getY(), pos.getZ() & 15, result);
+
+        if (level instanceof ServerLevel sl) {
+            if (result.isEmpty()) {
+                for (var direction : DirectionUtils.HORIZONTAL_TOP) {
+                    FluidTicker.tickIfFluid(
+                            sl,
+                            pos.getX() + direction.getStepX(),
+                            pos.getY() + direction.getStepY(),
+                            pos.getZ() + direction.getStepZ()
+                    );
+                }
+            } else {
+                FluidTicker.tickFluid(sl, pos);
+            }
+        }
+
+        return canDrainVolume;
     }
 
-    public static int canDrainVolume(Level level, BlockPos pos, FluidType fluidType, int amount) {
-        return 0; //TODO
+    public static int canDrainVolume(Level level, BlockPos pos, FluidType fluidType, int volume) {
+        if (pos.getY() < level.getMinBuildHeight() || pos.getY() > level.getMaxBuildHeight()) return 0;
+        if (volume < 0) throw new IllegalArgumentException("Negative volume");
+        if (volume == 0) return 0;
+        if (FluidUtil.isSolid(level, pos)) return 0;
+
+        MultiFluidValue value = getFluids(level, pos);
+        return Math.min(value.forFluid(fluidType), volume);
     }
 
     public static short getAllVolume(Level level, BlockPos pos) {
