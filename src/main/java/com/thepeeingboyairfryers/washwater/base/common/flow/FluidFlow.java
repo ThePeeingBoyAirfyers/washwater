@@ -30,48 +30,46 @@ public class FluidFlow {
         int volume = self.forFluid(type);
         if (volume <= 0) return;
 
-        int underY = selfPos.getY() - 1;
-        under = region.getFluids(selfPos.getX(), underY, selfPos.getZ());
-        var underVolume = under.forFluid(type);
+        under = region.getFluids(selfPos.getX(), selfPos.getY() - 1, selfPos.getZ());
 
         //Downwards flow
-        if (!region.isSolid(selfPos.getX(), underY, selfPos.getZ()) && underVolume < WaterInfo.VOLUME_PER_BLOCK) {
-            //Delete water at world bottom (void)
-            if (underY == region.getMinBuildHeight()) {
-                region.setVolume(selfPos, fluid(0));
-                return;
-            }
-
-            if (handleOtherFluid(selfPos.getX(), underY, selfPos.getZ()))
+        if (!region.isSolid(selfPos.getX(), selfPos.getY() - 1, selfPos.getZ()) && under.forFluid(type) < WaterInfo.VOLUME_PER_BLOCK) {
+            if (handleOtherFluid(selfPos.getX(), selfPos.getY() - 1, selfPos.getZ()))
                 return;
 
-            equalizeWater(volume, true);
-
-            //Flow down
-            var transaction = Math.min(volume, WaterInfo.VOLUME_PER_BLOCK - underVolume);
-            region.setVolume(selfPos, fluid(volume - transaction));
-
-            if (!region.hasBeenTicked(selfPos.getX(), underY, selfPos.getZ())) {
-                ((FluidTickSection) region).getWaterfallFix().addLate(region, selfPos.getX(), underY, selfPos.getZ(), fluid(transaction));
-            } else {
-                region.setVolume(selfPos.getX(), underY, selfPos.getZ(), fluid(underVolume + transaction));
-            }
-
-            volume -= transaction;
-            //if (volume > 0) {
-            //Flow downwards sideways
-            //equalizeWaterDownwards(region, pos, volume);
-            //}
-        } else {
-            //Flow sideways
-            equalizeWater(volume, false);
+            volume = flowDownward();
         }
+
+        //Flow sideways
+        if (volume > 0) {
+            volume = equalizeWater(volume, false);
+        }
+
+        if (volume != self.forFluid(type))
+            region.setVolume(selfPos, fluid(volume));
     }
 
-    private void equalizeWater(int volume, boolean inwardOnly) {
-        if (volume < WaterInfo.SURFACE_TENSION_LIMIT) return;
-        int newVolume = volume;
+    private int flowDownward() {
+        int underY = selfPos.getY() - 1;
+        int underVolume = under.forFluid(type);
+        int volume = equalizeWater(self.forFluid(type), true);
 
+        //Delete water at world bottom (void)
+        if (underY <= region.getMinBuildHeight()) return 0;
+
+        var transaction = Math.min(volume, WaterInfo.VOLUME_PER_BLOCK - underVolume);
+
+        // Set water below but if its in an outside section then use waterfallfix
+        if (!region.hasBeenTicked(selfPos.getX(), underY, selfPos.getZ())) {
+            ((FluidTickSection) region).getWaterfallFix().addLate(region, selfPos.getX(), underY, selfPos.getZ(), fluid(transaction));
+        } else {
+            region.setVolume(selfPos.getX(), underY, selfPos.getZ(), fluid(underVolume + transaction));
+        }
+
+        return volume - transaction;
+    }
+
+    private int equalizeWater(int newVolume, boolean inwardOnly) {
         for (Direction direction : PseudoRandom.getRandomDirectionArray()) {
             int x = selfPos.getX() + direction.getStepX();
             int y = selfPos.getY();
@@ -79,16 +77,16 @@ public class FluidFlow {
             int otherVolume = region.getFluidVolume(x, y, z, type);
 
             if (region.isSolid(x, y, z)) continue;
-            if (handleOtherFluid(x, y, z)) continue;
+            if (handleOtherFluid(x, y, z)) continue; //TODO prob causes a bug since it doesnt affect our newVolume
 
-            int transfer = (newVolume - otherVolume) / WaterInfo.FLOW_DIVIDER;
-            if ((transfer > 2 && !inwardOnly) || transfer < -2) {
+            int transfer = (newVolume - otherVolume) / WaterInfo.FLOW_DIVIDER; //TODO better code then just a fixed divider
+            if ((transfer > 2 && !inwardOnly && newVolume > WaterInfo.SURFACE_TENSION_LIMIT) || transfer < -2) {
                 newVolume -= transfer;
                 region.setVolume(x, y, z, fluid(otherVolume + transfer));
             }
         }
 
-        if (newVolume != volume) region.setVolume(selfPos, fluid(newVolume));
+        return newVolume;
     }
 
     private boolean handleOtherFluid(int x, int y, int z) {

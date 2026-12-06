@@ -33,6 +33,7 @@ public class WaterSourceAirBlock extends Block {
                 return;
         }
 
+        //TODO add a chance and make the chance higher if its raining
         FluidUtil.addVolume(level, pos, NeoForgeMod.WATER_TYPE.value(), Config.WATER_SOURCE_GAIN.getAsInt());
     }
 
