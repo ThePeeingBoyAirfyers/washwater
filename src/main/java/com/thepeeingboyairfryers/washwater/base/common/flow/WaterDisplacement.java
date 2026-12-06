@@ -34,7 +34,6 @@ public class WaterDisplacement {
         int initialVolume = fluid.volume();
         int remainder = initialVolume;
 
-        remainder = displaceInDirection(level, pos, entries, type, Direction.DOWN, remainder);
         remainder = planDisplacementInDirections(level, pos, type, remainder, entries, findViableHorizontalDirections(level, pos));
         remainder = displaceInDirection(level, pos, entries, type, Direction.UP, remainder);
 
