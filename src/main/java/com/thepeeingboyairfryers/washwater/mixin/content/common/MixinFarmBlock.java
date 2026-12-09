@@ -37,8 +37,9 @@ public class MixinFarmBlock {
             if (volumeAtBlock > Config.FARM_CONSUMPTION_PER_TICK.getAsInt()) {
                 FluidUtil.setVolume(level, blockpos, MultiFluidValue.single(FluidUtil.WATER_TYPE, (short) (volumeAtBlock - Config.FARM_CONSUMPTION_PER_TICK.getAsInt())));
                 return true;
+            } else {
+                FluidUtil.setVolume(level, blockpos, MultiFluidValue.single(FluidUtil.WATER_TYPE, (short) 0));
             }
-            else FluidUtil.setVolume(level, blockpos, MultiFluidValue.single(FluidUtil.WATER_TYPE, (short) 0));
         }
         return false;
     }
