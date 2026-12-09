@@ -8,6 +8,7 @@
     "accessors.StateHolderAccessor",
     "content.common.MixinBucketItem",
     "base.common.MixinEntity",
+    "content.common.MixinFarmBlock",
     "base.common.MixinLevel",
     "base.common.MixinLevelChunkSection",
     "base.common.MixinNeighborUpdater",
