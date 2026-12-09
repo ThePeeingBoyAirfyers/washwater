@@ -1,6 +1,7 @@
 package com.thepeeingboyairfryers.washwater.mixin.content.common;
 
 import com.thepeeingboyairfryers.washwater.Config;
+import com.thepeeingboyairfryers.washwater.WashWater;
 import com.thepeeingboyairfryers.washwater.base.common.WaterInfo;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidUtil;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
@@ -25,7 +26,10 @@ public class MixinFarmBlock {
             )
     )
     private boolean checkAndConsumeWater(LevelReader levelReader, BlockPos pos) {
-        if (!(levelReader instanceof ServerLevel level)) throw new IllegalStateException("LevelReader was not an instance of ServerLevel");
+        if (!(levelReader instanceof ServerLevel level)) {
+            WashWater.LOGGER.error("LevelReader is not an instance of ServerLevel");
+            return false;
+        }
         if (level.isRaining()) return true;
 
         for(BlockPos blockpos : BlockPos.betweenClosed(pos.offset(-4, 0, -4), pos.offset(4, 1, 4))) {
@@ -34,11 +38,8 @@ public class MixinFarmBlock {
                 FluidUtil.setVolume(level, blockpos, MultiFluidValue.single(FluidUtil.WATER_TYPE, (short) (volumeAtBlock - Config.FARM_CONSUMPTION_PER_TICK.getAsInt())));
                 return true;
             }
-            else {
-                FluidUtil.setVolume(level, blockpos, MultiFluidValue.single(FluidUtil.WATER_TYPE, (short) 0));
-            }
+            else FluidUtil.setVolume(level, blockpos, MultiFluidValue.single(FluidUtil.WATER_TYPE, (short) 0));
         }
         return false;
     }
-
 }
