@@ -27,7 +27,7 @@ public class MixinFarmBlock {
     )
     private boolean checkAndConsumeWater(LevelReader levelReader, BlockPos pos) {
         if (!(levelReader instanceof ServerLevel level)) {
-            WashWater.LOGGER.error("LevelReader is not an instance of ServerLevel");
+            WashWater.LOGGER.error("MixinFarmBlock received a levelReader that was not an instance of ServerLevel");
             return false;
         }
         if (level.isRaining()) return true;
