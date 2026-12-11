@@ -6,9 +6,7 @@
     "accessors.BlockStateBase",
     "accessors.ChunkMapAccessor",
     "accessors.StateHolderAccessor",
-    "content.common.MixinBucketItem",
     "base.common.MixinEntity",
-    "content.common.MixinFarmBlock",
     "base.common.MixinLevel",
     "base.common.MixinLevelChunkSection",
     "base.common.MixinNeighborUpdater",
@@ -20,7 +18,10 @@
     "base.common.fake_blockstates.MixinFluidState",
     "base.common.fake_blockstates.MixinIdMapper",
     "base.common.fake_blockstates.MixinMappedRegistry",
-    "base.common.fake_blockstates.MixinServerCommonPacketListenerImpl"
+    "base.common.fake_blockstates.MixinServerCommonPacketListenerImpl",
+    "content.common.MixinBubbleColumnBlock",
+    "content.common.MixinBucketItem",
+    "content.common.MixinFarmBlock"
   ],
   "client": [
     "accessors.ChunkBuilderAccessor",
