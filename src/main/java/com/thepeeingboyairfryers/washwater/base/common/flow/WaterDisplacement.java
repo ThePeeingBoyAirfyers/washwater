@@ -1,5 +1,6 @@
 package com.thepeeingboyairfryers.washwater.base.common.flow;
 
+import com.thepeeingboyairfryers.washwater.Config;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidUtil;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
 import com.thepeeingboyairfryers.washwater.util.PseudoRandom;
@@ -13,9 +14,6 @@ import java.util.Iterator;
 import java.util.List;
 
 public class WaterDisplacement {
-
-    private static final Direction[] DIRECTIONS = Direction.values();
-    private static final int MAX_DISPLACEMENT_RANGE = 8; //TODO config
 
     private WaterDisplacement() {
         throw new AssertionError();
@@ -83,7 +81,8 @@ public class WaterDisplacement {
     private static int displaceInDirection(Level level, BlockPos pos, List<DisplacementEntry> entries, FluidType type, Direction dir, int cut) {
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         int cutRemainder = cut;
-        for (int i = 1; i <= MAX_DISPLACEMENT_RANGE && cutRemainder > 0; i++) {
+        int maxDisplacement = Config.MAX_DISPLACEMENT_DISTANCE.getAsInt();
+        for (int i = 1; i <= maxDisplacement && cutRemainder > 0; i++) {
             mutablePos.set(pos).move(dir, i);
             if (FluidUtil.isSolid(level, mutablePos)) break;
             int used = FluidUtil.canAddVolume(level, mutablePos, type, cutRemainder);

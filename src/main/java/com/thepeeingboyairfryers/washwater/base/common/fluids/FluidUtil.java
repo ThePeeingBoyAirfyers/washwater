@@ -24,6 +24,7 @@ public class FluidUtil {
     }
 
     public static int addVolume(Level level, BlockPos pos, FluidType type, int volume) {
+        //TODO make this smarter we check column then add to single block then go up check column then add
         if (canAddVolume(level, pos, type, volume) == 0) return 0;
 
         short oldVolume = getAllVolume(level, pos);
@@ -38,6 +39,7 @@ public class FluidUtil {
         );
         FluidTicker.tickFluid((ServerLevel) level, pos);
         if (transaction < volume) {
+            //TODO limit the check amount....
             transaction += addVolume(level, pos.above(), type, volume - transaction);
         }
         return transaction;
@@ -58,6 +60,7 @@ public class FluidUtil {
         short spaceLeft = (short) (VOLUME_OF_BLOCK - oldVolume);
         int transaction = Math.min(volume, spaceLeft);
         if (transaction < volume) {
+            //TODO limit the check amount....
             transaction += canAddVolume(level, pos.above(), type, volume - transaction);
         }
         return transaction;
