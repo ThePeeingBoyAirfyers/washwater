@@ -5,6 +5,7 @@
   "mixins": [
     "accessors.BlockStateBase",
     "accessors.ChunkMapAccessor",
+    "accessors.PointedDripstoneBlockAccessor",
     "accessors.StateHolderAccessor",
     "base.common.MixinEntity",
     "base.common.MixinLevel",
@@ -23,7 +24,8 @@
     "base.common.fake_blockstates.MixinServerCommonPacketListenerImpl",
     "content.common.MixinBubbleColumnBlock",
     "content.common.MixinBucketItem",
-    "content.common.MixinFarmBlock"
+    "content.common.MixinFarmBlock",
+    "content.common.MixinPointedDripstoneBlock"
   ],
   "client": [
     "accessors.ChunkBuilderAccessor",
