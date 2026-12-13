@@ -5,6 +5,7 @@
   "mixins": [
     "accessors.BlockStateBase",
     "accessors.ChunkMapAccessor",
+    "accessors.ClientboundSectionBlocksUpdatePacketAccessor",
     "accessors.PointedDripstoneBlockAccessor",
     "accessors.StateHolderAccessor",
     "base.common.MixinEntity",
@@ -18,11 +19,11 @@
     "base.common.fake_blockstates.MixinCrudeIncrementalIntIdentityHashBiMap",
     "base.common.fake_blockstates.MixinFluidState",
     "base.common.fake_blockstates.MixinIdMapper",
-    "base.common.fake_blockstates.MixinLevel",
     "base.common.fake_blockstates.MixinMappedRegistry",
+    "base.common.fake_blockstates.MixinServerCommonPacketListenerImpl",
     "base.common.fake_blockstates.eqfix.MixinBlock",
+    "base.common.fake_blockstates.eqfix.MixinLevel",
     "base.common.fake_blockstates.eqfix.MixinRedStoneWireBlock",
-    "base.common.fake_blockstates.eqfix.MixinServerCommonPacketListenerImpl",
     "content.common.MixinBubbleColumnBlock",
     "content.common.MixinBucketItem",
     "content.common.MixinFarmBlock",
@@ -33,7 +34,9 @@
     "accessors.SodiumWorldRendererAccessor",
     "base.client.MixinChunkBuilderMeshingTask",
     "base.client.MixinFluidRendererFactory",
-    "base.client.MixinLevelSlice"
+    "base.client.MixinLevelSlice",
+    "base.common.fake_blockstates.MixinBlockStatePredictionHandler",
+    "base.common.fake_blockstates.MixinClientLevel"
   ],
   "injectors": {
     "defaultRequire": 1

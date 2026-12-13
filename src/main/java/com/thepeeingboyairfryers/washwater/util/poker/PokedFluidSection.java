@@ -2,6 +2,7 @@ package com.thepeeingboyairfryers.washwater.util.poker;
 
 import com.mojang.serialization.MapCodec;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSection;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionContainer;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionList;
@@ -66,7 +67,7 @@ public class PokedFluidSection implements FluidSection {
     }
 
     @Override
-    public @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, boolean fullUpdate) {
+    public @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, UpdateRequestInfo info) {
         return null;
     }
 

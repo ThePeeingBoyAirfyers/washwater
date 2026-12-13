@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.thepeeingboyairfryers.washwater.WashWater;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.impl.EnumUpgradeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -28,7 +29,7 @@ public interface FluidSection {
     }
 
     static short localPos2Short(int x, int y, int z) {
-        return (short) ((x & 15) | ((y & 15) << 4) | ((z & 15) << 8));
+        return (short) (((x & 15) << 8) | (y & 15) | ((z & 15) << 4));
     }
 
     static BlockPos short2localPos(short v) {
@@ -36,15 +37,15 @@ public interface FluidSection {
     }
 
     static int short2localX(short v) {
-        return v & 15;
+        return (v >> 8) & 15;
     }
 
     static int short2localY(short v) {
-        return (v >> 4) & 15;
+        return v & 15;
     }
 
     static int short2localZ(short v) {
-        return (v >> 8) & 15;
+        return (v >> 4) & 15;
     }
 
     void setVolume(int x, int y, int z, @NotNull MultiFluidValue fluids);
@@ -102,7 +103,7 @@ public interface FluidSection {
         }
 
         @Override
-        public @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, boolean all) {
+        public @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, UpdateRequestInfo info) {
             return null;
         }
 
@@ -145,11 +146,10 @@ public interface FluidSection {
      * Returns a packet that contains the dirty data of this FluidSection.
      *
      * @param pos        The position of the section in the world.
-     * @param fullUpdate If true, the packet should contain all data, not just the dirty data.
-     *                   This is used when the chunk is sent to the client for the first time.
+     * @param info What the packet should or should not include
      * @return A packet that contains the dirty data of this FluidSection, or null if there is no dirty data.
      */
-    @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, boolean fullUpdate);
+    @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, UpdateRequestInfo info);
 
     MapCodec<? extends FluidSection> codec();
 

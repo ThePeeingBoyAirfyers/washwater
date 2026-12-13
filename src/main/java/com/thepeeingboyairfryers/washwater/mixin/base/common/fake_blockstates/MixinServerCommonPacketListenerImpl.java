@@ -1,12 +1,16 @@
-package com.thepeeingboyairfryers.washwater.mixin.base.common.fake_blockstates.eqfix;
+package com.thepeeingboyairfryers.washwater.mixin.base.common.fake_blockstates;
 
+import com.thepeeingboyairfryers.washwater.base.common.WWNetworking;
 import com.thepeeingboyairfryers.washwater.base.common.packets.OneFluidUpdatePacket;
 import com.thepeeingboyairfryers.washwater.ducks.IFluidState;
+import com.thepeeingboyairfryers.washwater.mixin.accessors.ClientboundSectionBlocksUpdatePacketAccessor;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.GamePacketTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,6 +29,10 @@ public abstract class MixinServerCommonPacketListenerImpl {
             var fluid = ((IFluidState) update.getBlockState().getFluidState()).ww€getFluid();
             if (!fluid.isEmpty())
                 send(new OneFluidUpdatePacket(update.getPos(), fluid).toVanillaClientbound());
+        } else if (packet.type() == GamePacketTypes.CLIENTBOUND_SECTION_BLOCKS_UPDATE) {
+            var update = (ClientboundSectionBlocksUpdatePacketAccessor) packet;
+            ServerLevel serverLevel = (ServerLevel) ((ServerGamePacketListenerImpl) (Object) this).getPlayer().level();
+            WWNetworking.sendSectionUpdateOutOfOrder(serverLevel, update.getSectionPos(), update.getLocalPositions());
         }
     }
 }

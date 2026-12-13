@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
 import com.thepeeingboyairfryers.washwater.base.common.packets.SingleFuidSectionPacket;
 import com.thepeeingboyairfryers.washwater.base.common.packets.SingleFluidUpdatePacket;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSection;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionUpgradeInfo;
 import com.thepeeingboyairfryers.washwater.util.WWCodecs;
@@ -79,13 +80,20 @@ public class SingleFluidSection extends UpgradeableFluidSection {
     }
 
     @Override
-    protected @Nullable CustomPacketPayload updatePacket(SectionPos pos, boolean all) {
-        if (all) {
+    protected @Nullable CustomPacketPayload updatePacket(SectionPos pos, UpdateRequestInfo info) {
+        if (info.isFullUpdate()) {
             return new SingleFuidSectionPacket(pos, fluidType, volumes);
         } else {
-            if (dirty.isEmpty()) return null;
-            int[] updates = new int[dirty.size()];
+            if (dirty.isEmpty() && info.onlyDirties()) return null;
+            int[] forcedUpdates = new int[info.mustIncludePositions().length];
             int i = 0;
+            for (short s : info.mustIncludePositions()) {
+                dirty.remove(s);
+                forcedUpdates[i++] = (s << 16) | volumes[s];
+            }
+
+            int[] updates = new int[forcedUpdates.length + dirty.size()];
+            System.arraycopy(forcedUpdates, 0, updates, 0, forcedUpdates.length);
             for (short s : dirty) {
                 updates[i++] = (s << 16) | volumes[s];
             }

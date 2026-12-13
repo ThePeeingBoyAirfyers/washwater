@@ -4,9 +4,11 @@ import com.thepeeingboyairfryers.washwater.Config;
 import com.thepeeingboyairfryers.washwater.base.common.packets.DumbFluidUpdatePacket;
 import com.thepeeingboyairfryers.washwater.base.common.packets.OneFluidUpdatePacket;
 import com.thepeeingboyairfryers.washwater.base.common.packets.SectionUpdatePacket;
-import com.thepeeingboyairfryers.washwater.base.common.packets.SingleFuidSectionPacket;
 import com.thepeeingboyairfryers.washwater.base.common.packets.SingleFluidUpdatePacket;
+import com.thepeeingboyairfryers.washwater.base.common.packets.SingleFuidSectionPacket;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionManager;
+import com.thepeeingboyairfryers.washwater.ducks.IUpdateServerVerifiedFluid;
 import com.thepeeingboyairfryers.washwater.util.poker.FluidSectionPoker;
 import it.unimi.dsi.fastutil.longs.LongRBTreeSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -42,8 +44,10 @@ public class WWNetworking {
                 var level = Minecraft.getInstance().level;
                 assert level != null;
 
-                var chunk = level.getChunkAt(p.pos());
+                ((IUpdateServerVerifiedFluid) level)
+                        .ww€setServerVerifiedFluid(p.pos().getX(), p.pos().getY(), p.pos().getZ(), p.value());
 
+                var chunk = level.getChunkAt(p.pos());
                 FluidSectionManager.getAttachmentFor(chunk)
                         .setVolume(p.pos().getX(), p.pos().getY(), p.pos().getZ(), p.value());
             });
@@ -62,18 +66,7 @@ public class WWNetworking {
                 var dirties = DIRTY_SECTIONS.get(level);
                 if (dirties == null) return;
                 for (var lPos : dirties) {
-                    var sectionPos = SectionPos.of(lPos);
-                    var chunkPos = sectionPos.chunk();
-                    var chunk = level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.FULL, false);
-                    if (chunk == null) {
-                        //TODO verify that the only case this happens is when something gets unloaded while it was dirty
-                        continue;
-                    }
-
-                    var s = FluidSectionManager.getAttachmentFor(chunk).getSectionWithY(sectionPos.y());
-                    var update = s.buildUpdatePacket(sectionPos, false);
-                    if (update != null)
-                        PacketDistributor.sendToPlayersTrackingChunk(level, chunkPos, update);
+                    sendSectionUpdate(level, SectionPos.of(lPos), UpdateRequestInfo.DIRTY_ONLY);
                 }
 
                 dirties.clear();
@@ -86,7 +79,7 @@ public class WWNetworking {
             var attachment = FluidSectionManager.getAttachmentFor(l.getChunk(cPos.x, cPos.z));
             int idx = 0;
             for (var s : attachment) {
-                var update = s.buildUpdatePacket(SectionPos.of(cPos.x, l.getMinSection() + idx++, cPos.z), true);
+                var update = s.buildUpdatePacket(SectionPos.of(cPos.x, l.getMinSection() + idx++, cPos.z), UpdateRequestInfo.FULL_UPDATE);
                 if (update != null)
                     PacketDistributor.sendToPlayer(e.getPlayer(), update);
             }
@@ -108,11 +101,41 @@ public class WWNetworking {
         }
 
         var section = FluidSectionManager.getAttachmentFor(chunk).getSectionWithY(pos.y());
-        packet.handle(section);
+        packet.handle(
+                section,
+                (x, y, z, f) -> ((IUpdateServerVerifiedFluid) level).ww€setServerVerifiedFluid(
+                        x + pos.minBlockX(),
+                        y + pos.minBlockY(),
+                        z + pos.minBlockZ(),
+                        f
+                )
+        );
+    }
+
+    private static void sendSectionUpdate(ServerLevel level, SectionPos sectionPos, UpdateRequestInfo requestInfo) {
+        var chunkPos = sectionPos.chunk();
+        var chunk = level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.FULL, false);
+        if (chunk == null) {
+            //TODO verify that the only case this happens is when something gets unloaded while it was dirty
+            return;
+        }
+
+        var s = FluidSectionManager.getAttachmentFor(chunk).getSectionWithY(sectionPos.y());
+        var update = s.buildUpdatePacket(sectionPos, requestInfo);
+        if (update != null)
+            PacketDistributor.sendToPlayersTrackingChunk(level, chunkPos, update);
     }
 
     private static boolean shouldSendPackets(Level level) {
         return level.getDayTime() % Config.SEND_UPDATE_PACKETS_EVERY.getAsInt() == 0;
+    }
+
+    public static void sendSectionUpdateOutOfOrder(ServerLevel level, SectionPos pos, short[] forceInclude) {
+        synchronized (DIRTY_SECTIONS) {
+            DIRTY_SECTIONS.get(level).remove(pos.asLong());
+        }
+
+        sendSectionUpdate(level, pos, new UpdateRequestInfo.MustIncludeUpdate(forceInclude));
     }
 
     //SectionPos coordinates

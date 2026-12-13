@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
 import com.thepeeingboyairfryers.washwater.base.common.packets.DumbFluidUpdatePacket;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSection;
 import it.unimi.dsi.fastutil.shorts.ShortRBTreeSet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
@@ -61,19 +62,24 @@ public class DumbFluidSection extends UpgradeableFluidSection {
     }
 
     @Override
-    public @Nullable CustomPacketPayload updatePacket(SectionPos pos, boolean all) {
-        if (dirty.isEmpty() && !all) return null;
+    public @Nullable CustomPacketPayload updatePacket(SectionPos pos, UpdateRequestInfo info) {
+        if (dirty.isEmpty() && info.onlyDirties()) return null;
         var updates = new ArrayList<Pair<Short, MultiFluidValue>>();
-        if (!all) {
+        if (info.isFullUpdate()) {
+            for (short i = 0; i < array.length; i++) {
+                updates.add(Pair.of(i, array[i]));
+            }
+        } else {
             updates.ensureCapacity(dirty.size());
             for (short s : dirty) {
                 updates.add(Pair.of(s, array[s]));
             }
-            dirty.clear();
-        } else {
-            for (short i = 0; i < array.length; i++) {
-                updates.add(Pair.of(i, array[i]));
+
+            for (short s : info.mustIncludePositions()) {
+                updates.add(Pair.of(s, array[s]));
             }
+
+            dirty.clear();
         }
         return new DumbFluidUpdatePacket(pos, updates);
     }

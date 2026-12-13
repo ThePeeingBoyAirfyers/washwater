@@ -66,4 +66,10 @@ public class WWBlockState extends BlockState implements IFakeRegistryObject<Bloc
         BlockState bs2 = blockState2 instanceof IFakeRegistryObject<?> fake ? (BlockState) fake.ww€getOG() : blockState2;
         return bs1 == bs2;
     }
+
+    public static BlockState setFluid(BlockState base, MultiFluidValue fluid) {
+        BlockState og = base instanceof IFakeRegistryObject<?> fake ? (BlockState) fake.ww€getOG() : base;
+        if (fluid.isEmpty()) return og;
+        return new WWBlockState(fluid, og);
+    }
 }

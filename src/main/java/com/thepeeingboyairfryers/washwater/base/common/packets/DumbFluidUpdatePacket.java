@@ -48,12 +48,13 @@ public class DumbFluidUpdatePacket extends SectionUpdatePacket {
     }
 
     @Override
-    public void handle(FluidSection section) {
+    public void handle(FluidSection section, UpdateLocalFluid updateFluid) {
         for (var u : updates) {
             var x = FluidSection.short2localX(u.getFirst());
             var y = FluidSection.short2localY(u.getFirst());
             var z = FluidSection.short2localZ(u.getFirst());
             section.setVolume(x, y, z, u.getSecond());
+            updateFluid.updateFluid(x, y, z, u.getSecond());
         }
     }
 }

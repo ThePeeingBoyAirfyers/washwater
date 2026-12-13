@@ -2,6 +2,7 @@ package com.thepeeingboyairfryers.washwater.base.common.storage.impl.sections;
 
 import com.mojang.serialization.MapCodec;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSection;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionUpgradeInfo;
 import net.minecraft.core.SectionPos;
@@ -35,7 +36,7 @@ public class SelfReplacingEmptySection extends UpgradeableFluidSection {
     }
 
     @Override
-    protected @Nullable CustomPacketPayload updatePacket(SectionPos pos, boolean all) {
+    protected @Nullable CustomPacketPayload updatePacket(SectionPos pos, UpdateRequestInfo info) {
         return null;
     }
 

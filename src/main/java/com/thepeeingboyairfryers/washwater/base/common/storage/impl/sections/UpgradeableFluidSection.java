@@ -2,6 +2,7 @@ package com.thepeeingboyairfryers.washwater.base.common.storage.impl.sections;
 
 import com.mojang.serialization.MapCodec;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
+import com.thepeeingboyairfryers.washwater.base.common.packets.UpdateRequestInfo;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSection;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionContainer;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionUpgradeInfo;
@@ -103,16 +104,16 @@ public abstract class UpgradeableFluidSection implements FluidSection {
     }
 
     @Override
-    public @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, boolean all) {
+    public @Nullable CustomPacketPayload buildUpdatePacket(SectionPos pos, UpdateRequestInfo info) {
         if (otherSection == null) {
-            assert all || checkAccess();
-            return updatePacket(pos, all);
+            assert checkAccess();
+            return updatePacket(pos, info);
         }
 
-        return otherSection.buildUpdatePacket(pos, all);
+        return otherSection.buildUpdatePacket(pos, info);
     }
 
-    protected abstract @Nullable CustomPacketPayload updatePacket(SectionPos pos, boolean all);
+    protected abstract @Nullable CustomPacketPayload updatePacket(SectionPos pos, UpdateRequestInfo info);
 
     @Override
     public MapCodec<? extends FluidSection> codec() {

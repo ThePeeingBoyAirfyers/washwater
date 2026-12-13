@@ -48,12 +48,14 @@ public class SingleFuidSectionPacket extends SectionUpdatePacket {
     }
 
     @Override
-    public void handle(FluidSection section) {
+    public void handle(FluidSection section, UpdateLocalFluid updateFluid) {
         for (int x = 0; x < 16; x++) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     short volume = volumes[FluidSection.localPos2Short(x, y, z)];
-                    section.setVolume(x, y, z, MultiFluidValue.single(fluidType, volume));
+                    MultiFluidValue fluid = MultiFluidValue.single(fluidType, volume);
+                    section.setVolume(x, y, z, fluid);
+                    updateFluid.updateFluid(x, y, z, fluid);
                 }
             }
         }
