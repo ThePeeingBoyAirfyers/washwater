@@ -1,6 +1,6 @@
 package com.thepeeingboyairfryers.washwater.base.common.flow;
 
-import com.thepeeingboyairfryers.washwater.base.common.WaterInfo;
+import com.thepeeingboyairfryers.washwater.base.common.fluids.BlockFluidProperties;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidManager;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
 import net.minecraft.core.BlockPos;
@@ -41,7 +41,7 @@ public interface FluidRegion extends BlockGetter {
     }
 
     default boolean isSolid(int x, int y, int z) {
-        return WaterInfo.isSolid(this, getBlockState(x, y, z), x, y, z);
+        return BlockFluidProperties.isSolid(this, getBlockState(x, y, z), x, y, z);
     }
 
     default void setVolume(BlockPos pos, MultiFluidValue fluids) {

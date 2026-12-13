@@ -1,4 +1,4 @@
-package com.thepeeingboyairfryers.washwater.mixin.base.common.fake_blockstates;
+package com.thepeeingboyairfryers.washwater.mixin.base.common.fake_blockstates.eqfix;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
