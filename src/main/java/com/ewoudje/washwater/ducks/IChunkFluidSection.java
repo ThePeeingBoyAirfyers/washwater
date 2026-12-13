@@ -1,0 +1,16 @@
+package com.ewoudje.washwater.ducks;
+
+import com.ewoudje.washwater.base.common.storage.FluidSection;
+import com.ewoudje.washwater.base.common.storage.FluidSectionContainer;
+import com.ewoudje.washwater.base.common.storage.attachment.FluidChunkAttachment;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public interface IChunkFluidSection extends FluidSectionContainer {
+
+    @Nullable FluidSection ww€getFluidSection();
+
+    void ww€setFluidSection(@Nullable FluidSection fSection);
+
+    void ww€configureFluidSectionUpdater(@NotNull FluidChunkAttachment.SectionUpdater updater, boolean isWorldGen);
+}
