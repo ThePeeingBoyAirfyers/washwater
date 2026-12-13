@@ -33,7 +33,7 @@ public class WaterDisplacement {
         int remainder = initialVolume;
 
         remainder = planDisplacementInDirections(level, pos, type, remainder, entries, findViableHorizontalDirections(level, pos));
-        remainder = displaceInDirection(level, pos, entries, type, Direction.UP, remainder);
+        if (remainder > 0) remainder = tryDisplace(level, pos, type, remainder, entries);
 
         return new DisplacementPlan(remainder, type, entries);
     }
@@ -83,17 +83,20 @@ public class WaterDisplacement {
         int cutRemainder = cut;
         int maxDisplacement = Config.MAX_DISPLACEMENT_DISTANCE.getAsInt();
         for (int i = 1; i <= maxDisplacement && cutRemainder > 0; i++) {
-            mutablePos.set(pos).move(dir, i);
-            if (FluidUtil.isSolid(level, mutablePos)) break;
-            int used = FluidUtil.canAddVolume(level, mutablePos, type, cutRemainder);
-
-            if (used > 0) {
-                entries.add(new DisplacementEntry(mutablePos.getX(), mutablePos.getY(), mutablePos.getZ(), used));
-                cutRemainder -= used;
-            }
+            cutRemainder = tryDisplace(level, mutablePos.set(pos).move(dir, i), type, cutRemainder, entries);
         }
 
         return cutRemainder;
+    }
+
+    private static int tryDisplace(Level level, BlockPos pos, FluidType type, int remainder, List<DisplacementEntry> entries) {
+        if (FluidUtil.isSolid(level, pos)) return remainder;
+        int used = FluidUtil.canAddVolume(level, pos, type, remainder);
+
+        if (used <= 0) return remainder;
+        entries.add(new DisplacementEntry(pos.getX(), pos.getY(), pos.getZ(), used));
+
+        return remainder - used;
     }
 
     public record DisplacementEntry(int x, int y, int z, int displacement) { }
