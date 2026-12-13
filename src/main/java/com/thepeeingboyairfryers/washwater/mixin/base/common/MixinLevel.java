@@ -1,7 +1,7 @@
 package com.thepeeingboyairfryers.washwater.mixin.base.common;
 
-import com.thepeeingboyairfryers.washwater.base.common.WaterInfo;
 import com.thepeeingboyairfryers.washwater.base.common.flow.WaterDisplacement;
+import com.thepeeingboyairfryers.washwater.base.common.fluids.BlockFluidProperties;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -27,7 +27,7 @@ public class MixinLevel {
     )
     private void doDisplacementCheck(BlockPos pos, BlockState newState, int flags, CallbackInfoReturnable<Boolean> cir) {
         if (!FluidUtil.hasFluid((Level) (Object) this, pos)) return;
-        if (!WaterInfo.isSolid((Level) (Object) this, newState, pos.getX(), pos.getY(), pos.getZ())) return;
+        if (!BlockFluidProperties.isSolid((Level) (Object) this, newState, pos.getX(), pos.getY(), pos.getZ())) return;
 
         WaterDisplacement.DisplacementPlan plan = WaterDisplacement.planFluidDisplacements((Level) (Object) this, pos);
         if (plan.remainder() == 0) {

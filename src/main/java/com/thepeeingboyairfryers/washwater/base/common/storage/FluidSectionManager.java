@@ -1,7 +1,7 @@
 package com.thepeeingboyairfryers.washwater.base.common.storage;
 
 import com.thepeeingboyairfryers.washwater.WashWater;
-import com.thepeeingboyairfryers.washwater.base.common.WaterInfo;
+import com.thepeeingboyairfryers.washwater.base.common.fluids.BlockFluidProperties;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidManager;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
 import com.thepeeingboyairfryers.washwater.base.common.storage.attachment.FluidChunkAttachment;
@@ -49,7 +49,7 @@ public class FluidSectionManager {
     //TODO move these methods to fluids package
     public static BlockState writeStateToFluidSection(FluidSection fluidSection, int x, int y, int z, BlockState state, boolean isWorldGen) {
         var iState = (IFluidState) state.getFluidState();
-        if (!iState.ww€getFluid().isEmpty() || WaterInfo.isSolid(null, state, x, y, z)) {
+        if (!iState.ww€getFluid().isEmpty() || BlockFluidProperties.isSolid(null, state, x, y, z)) {
             fluidSection.setVolume(x, y, z, iState.ww€getFluid());
         }
 

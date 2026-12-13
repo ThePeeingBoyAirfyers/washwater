@@ -45,10 +45,12 @@ public class MixinPointedDripstoneBlock {
             int dropletVolume = Math.min(fluidVolume, maxDropletVolume);
 
             if (randChance < 0.9F) {
-                BlockPos blockpos = findTip(state, level, pos, 11, false).below();
-                if (FluidUtil.canAddVolume(level, blockpos, type, dropletVolume) == dropletVolume) {
+                BlockPos tipPos = findTip(state, level, pos, 11, false);
+                if (tipPos == null) return;
+                BlockPos fluidPos = tipPos.below();
+                if (FluidUtil.canAddVolume(level, fluidPos, type, dropletVolume) == dropletVolume) {
                     FluidUtil.setVolume(level, rootFluidPos, MultiFluidValue.single(type, (short) (fluidVolume - dropletVolume)));
-                    FluidUtil.addVolume(level, blockpos, type, dropletVolume);
+                    FluidUtil.addVolume(level, fluidPos, type, dropletVolume);
                 }
             }
         }

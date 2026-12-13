@@ -1,7 +1,6 @@
 package com.thepeeingboyairfryers.washwater.base.common.fluids;
 
 import com.thepeeingboyairfryers.washwater.WashWater;
-import com.thepeeingboyairfryers.washwater.base.common.WaterInfo;
 import com.thepeeingboyairfryers.washwater.base.common.scheduling.FluidTicker;
 import com.thepeeingboyairfryers.washwater.base.common.storage.FluidSectionManager;
 import com.thepeeingboyairfryers.washwater.util.DirectionUtils;
@@ -171,7 +170,7 @@ public class FluidUtil {
     public static boolean isSolid(Level level, BlockPos pos) {
         if (pos.getY() < level.getMinBuildHeight()) return true;
         BlockState state = level.getBlockState(pos);
-        return WaterInfo.isSolid(level, state, pos.getX(), pos.getY(), pos.getZ());
+        return BlockFluidProperties.isSolid(level, state, pos.getX(), pos.getY(), pos.getZ());
     }
 
     public static MultiFluidValue getFluids(@NotNull Level level, @NotNull BlockPos pos) {

@@ -2,6 +2,7 @@ package com.thepeeingboyairfryers.washwater;
 
 import com.mojang.logging.LogUtils;
 import com.thepeeingboyairfryers.washwater.base.common.WWNetworking;
+import com.thepeeingboyairfryers.washwater.base.common.fluids.BlockFluidProperties;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidManager;
 import com.thepeeingboyairfryers.washwater.base.common.scheduling.FluidTickForeman;
 import com.thepeeingboyairfryers.washwater.base.common.scheduling.FluidTickStrategy;
@@ -64,6 +65,9 @@ public class WashWater {
 
         NeoForge.EVENT_BUS.addListener(WWCommand::registerServerCommand);
         NeoForge.EVENT_BUS.addListener(WWCommand::registerClientCommand);
+
+        modEventBus.addListener(BlockFluidProperties::onConfigLoading);
+        modEventBus.addListener(BlockFluidProperties::onConfigReloading);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
