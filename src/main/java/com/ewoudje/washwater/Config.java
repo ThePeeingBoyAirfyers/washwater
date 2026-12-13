@@ -64,6 +64,7 @@ public class Config {
                     ".*leaves.*",
                     ".*leaf.*",
                     ".*sapling.*",
+                    ".*ladder.*",
                     "minecraft:repeater",
                     "minecraft:comparator",
                     "minecraft:redstone_wire",
