@@ -26,18 +26,14 @@ public class MixinPointedDripstoneBlock {
      */
     @Overwrite
     public static void maybeTransferFluid(BlockState state, ServerLevel level, BlockPos pos, float randChance) {
-        int maxDropletVolume = Config.DROPLET_SIZE.getAsInt();
         if (isStalactiteStartPos(state, level, pos)) {
             Optional<BlockPos> rootFluidPosOptional = getFluidPosAbove(level, pos, state);
-            if (rootFluidPosOptional.isEmpty()) {
-                return;
-            }
+            if (rootFluidPosOptional.isEmpty()) return;
 
             BlockPos rootFluidPos = rootFluidPosOptional.get().above();
             MultiFluidValue fluidAboveStalactite = FluidUtil.getFluids(level, rootFluidPos);
-            if (fluidAboveStalactite.isEmpty()) {
-                return;
-            }
+            if (fluidAboveStalactite.isEmpty()) return;
+
 
             Iterator<MultiFluidValue.Entry> fluids = fluidAboveStalactite.iterator();
             MultiFluidValue.Entry fluid = fluids.next();
@@ -45,6 +41,7 @@ public class MixinPointedDripstoneBlock {
 
             FluidType type = fluid.fluidType();
             int fluidVolume = fluid.volume();
+            int maxDropletVolume = Config.DROPLET_SIZE.getAsInt();
             int dropletVolume = Math.min(fluidVolume, maxDropletVolume);
 
             if (randChance < 0.9F) {
