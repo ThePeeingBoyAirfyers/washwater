@@ -1,11 +1,9 @@
 package com.thepeeingboyairfryers.washwater.base.common;
 
 import com.thepeeingboyairfryers.washwater.Config;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -19,17 +17,12 @@ public class WaterInfo {
     public static final int FLOW_DIVIDER = 8;
     public static final int PRECISION_BUCKET_RADIUS = 2;
 
-    private static final BlockPos.MutableBlockPos SOLID_POS = new BlockPos.MutableBlockPos();
+    //TODO move this somewhere
     public static boolean isSolid(BlockGetter getter, BlockState state, int x, int y, int z) {
         if (!Config.EXPERIMENTAL_PARTIAL_BLOCKS.getAsBoolean())
             return !state.isAir() && state.getFluidState().isEmpty();
 
-        // TODO make it work better, disabled by default for now
-        VoxelShape shape = state.getCollisionShape(getter, SOLID_POS.set(x, y, z));
-        if (shape.isEmpty()) return false;
-        AABB aabb = shape.bounds();
-        return aabb.maxX >= 0.99 && aabb.maxY >= 0.99 && aabb.maxZ >= 0.99
-                && aabb.minX <= 0.01 && aabb.minY <= 0.01 && aabb.minZ <= 0.01;
+        return !state.isAir() && state.getFluidState().isEmpty() && !state.hasProperty(BlockStateProperties.WATERLOGGED);
     }
 
     private WaterInfo() {

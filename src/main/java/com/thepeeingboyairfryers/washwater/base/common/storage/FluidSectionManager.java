@@ -1,6 +1,7 @@
 package com.thepeeingboyairfryers.washwater.base.common.storage;
 
 import com.thepeeingboyairfryers.washwater.WashWater;
+import com.thepeeingboyairfryers.washwater.base.common.WaterInfo;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.FluidManager;
 import com.thepeeingboyairfryers.washwater.base.common.fluids.MultiFluidValue;
 import com.thepeeingboyairfryers.washwater.base.common.storage.attachment.FluidChunkAttachment;
@@ -15,6 +16,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.bus.api.IEventBus;
@@ -43,14 +45,23 @@ public class FluidSectionManager {
         }
     }
 
+
+    //TODO move these methods to fluids package
     public static BlockState writeStateToFluidSection(FluidSection fluidSection, int x, int y, int z, BlockState state, boolean isWorldGen) {
         var iState = (IFluidState) state.getFluidState();
-        fluidSection.setVolume(x, y, z, iState.ww€getFluid());
+        if (!iState.ww€getFluid().isEmpty() || WaterInfo.isSolid(null, state, x, y, z)) {
+            fluidSection.setVolume(x, y, z, iState.ww€getFluid());
+        }
+
         if (state.is(Blocks.WATER)) {
             if (isWorldGen)
                 return WWBlocks.WATER_SOURCE_AIR_BLOCK.get().defaultBlockState();
             else
                 return Blocks.AIR.defaultBlockState();
+        }
+
+        if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            state = state.setValue(BlockStateProperties.WATERLOGGED, false);
         }
 
         if (state instanceof WWBlockState ww) return ww.ww€getOG();
@@ -62,7 +73,8 @@ public class FluidSectionManager {
 
         if (result.isEmpty()) return og;
         if (og.isAir() && result.getTotalVolume() > 100)
-            og = FluidManager.getFluidBlockState(result);
+            return FluidManager.getFluidState(result).createLegacyBlock();
+
         return new WWBlockState(result, og);
     }
 
