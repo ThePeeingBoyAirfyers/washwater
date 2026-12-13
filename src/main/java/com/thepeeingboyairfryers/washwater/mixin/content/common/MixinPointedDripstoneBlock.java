@@ -26,7 +26,7 @@ public class MixinPointedDripstoneBlock {
      */
     @Overwrite
     public static void maybeTransferFluid(BlockState state, ServerLevel level, BlockPos pos, float randChance) {
-        int dropletSize = Config.DROPLET_SIZE.getAsInt();
+        int maxDropletVolume = Config.DROPLET_SIZE.getAsInt();
         if (isStalactiteStartPos(state, level, pos)) {
             Optional<BlockPos> rootFluidPosOptional = getFluidPosAbove(level, pos, state);
             if (rootFluidPosOptional.isEmpty()) {
@@ -45,14 +45,13 @@ public class MixinPointedDripstoneBlock {
 
             FluidType type = fluid.fluidType();
             int fluidVolume = fluid.volume();
+            int dropletVolume = Math.min(fluidVolume, maxDropletVolume);
 
-            if (fluidVolume >= dropletSize) {
-                if (randChance < 0.9F) {
-                    BlockPos blockpos = findTip(state, level, pos, 11, false).below();
-                    if (FluidUtil.canAddVolume(level, blockpos, type, dropletSize) == dropletSize) {
-                        FluidUtil.setVolume(level, rootFluidPos, MultiFluidValue.single(type, (short) (fluidVolume - dropletSize)));
-                        FluidUtil.addVolume(level, blockpos, type, dropletSize);
-                    }
+            if (randChance < 0.9F) {
+                BlockPos blockpos = findTip(state, level, pos, 11, false).below();
+                if (FluidUtil.canAddVolume(level, blockpos, type, dropletVolume) == dropletVolume) {
+                    FluidUtil.setVolume(level, rootFluidPos, MultiFluidValue.single(type, (short) (fluidVolume - dropletVolume)));
+                    FluidUtil.addVolume(level, blockpos, type, dropletVolume);
                 }
             }
         }
