@@ -4,11 +4,9 @@ import com.thepeeingboyairfryers.washwater.base.common.storage.attachment.Fluids
 import com.thepeeingboyairfryers.washwater.base.common.storage.attachment.WWAttachments;
 import com.thepeeingboyairfryers.washwater.util.WWFluidState;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -57,7 +55,7 @@ public class FluidManager {
         if (fluidValue.isEmpty()) return Fluids.EMPTY.defaultFluidState();
 
         var entry = fluidValue.iterator().next();
-        var fluidType = fluidsIndexation.getRelatedFluids(entry.fluidType()).stream().findAny().orElseThrow();
+        var fluidType = getFluidForType(entry.fluidType());
         FluidState base = fluidType.defaultFluidState();
         if (fluidType instanceof FlowingFluid f) {
             if (entry.volume() > 900)
@@ -67,10 +65,6 @@ public class FluidManager {
         }
 
         return new WWFluidState(fluidValue, base);
-    }
-
-    public static BlockState getFluidBlockState(MultiFluidValue result) {
-        return getFluidState(result).createLegacyBlock();
     }
 
     public static void setFluidsIndexation(FluidsIndexationAttachment iFluidsIndexation) {
@@ -84,6 +78,6 @@ public class FluidManager {
     }
 
     public static Fluid getFluidForType(FluidType fluidType) {
-        return BuiltInRegistries.FLUID.stream().filter(f -> f.getFluidType() == fluidType).findAny().orElseThrow();
+        return fluidsIndexation.getRelatedFluids(fluidType).stream().findAny().orElseThrow();
     }
 }

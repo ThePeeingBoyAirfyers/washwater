@@ -14,9 +14,11 @@
     "base.common.MixinPistonStructureResolver",
     "base.common.MixinProtoChunk",
     "base.common.MixinServerLevel",
+    "base.common.fake_blockstates.MixinBlock",
     "base.common.fake_blockstates.MixinCrudeIncrementalIntIdentityHashBiMap",
     "base.common.fake_blockstates.MixinFluidState",
     "base.common.fake_blockstates.MixinIdMapper",
+    "base.common.fake_blockstates.MixinLevel",
     "base.common.fake_blockstates.MixinMappedRegistry",
     "base.common.fake_blockstates.MixinServerCommonPacketListenerImpl",
     "content.common.MixinBubbleColumnBlock",
@@ -35,5 +37,7 @@
   },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"}
 }

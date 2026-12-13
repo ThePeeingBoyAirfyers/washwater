@@ -47,4 +47,23 @@ public class WWBlockState extends BlockState implements IFakeRegistryObject<Bloc
     public BlockState ww€getOG() {
         return og;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof BlockState bs)
+            return equals(this, bs);
+
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return ww€getOG().hashCode();
+    }
+
+    public static boolean equals(BlockState blockState1, BlockState blockState2) {
+        BlockState bs1 = blockState1 instanceof IFakeRegistryObject<?> fake ? (BlockState) fake.ww€getOG() : blockState1;
+        BlockState bs2 = blockState2 instanceof IFakeRegistryObject<?> fake ? (BlockState) fake.ww€getOG() : blockState2;
+        return bs1 == bs2;
+    }
 }
