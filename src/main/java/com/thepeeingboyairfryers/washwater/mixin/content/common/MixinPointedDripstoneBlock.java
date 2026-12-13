@@ -41,7 +41,7 @@ public class MixinPointedDripstoneBlock {
 
             Iterator<MultiFluidValue.Entry> fluids = fluidAboveStalactite.iterator();
             MultiFluidValue.Entry fluid = fluids.next();
-            if (fluids.hasNext()) throw new IllegalStateException();;
+            if (fluids.hasNext()) throw new IllegalStateException();
 
             FluidType type = fluid.fluidType();
             int fluidVolume = fluid.volume();
