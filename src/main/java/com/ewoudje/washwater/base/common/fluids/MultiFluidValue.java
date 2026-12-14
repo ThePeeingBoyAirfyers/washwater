@@ -2,6 +2,7 @@ package com.ewoudje.washwater.base.common.fluids;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
@@ -43,23 +44,9 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
         }
     };
 
-    static @NotNull MultiFluidValue single(@NotNull FluidType fluidType, short volume) {
-        if (volume == 0) return EMPTY;
-        if (volume < 0) throw new IllegalArgumentException("Negative volume");
-        return new SingleFluidValue(fluidType, volume);
-    }
+    MultiFluidValue EMPTY = new MultiFluidValue() {
+        private final Pair<MultiFluidValue, MultiFluidValue> emptyPair = Pair.of(this, this);
 
-    private static int[] serialize(MultiFluidValue f) {
-        if (f.isEmpty()) return new int[]{};
-        if (f instanceof SingleFluidValue s) {
-            int i = FluidManager.getFluidId(s.getFluidType()) & 0xFFFF;
-            i |= (s.getVolume() << 16);
-
-            return new int[]{i};
-        }
-
-        throw new UnsupportedOperationException("Multi fluid values with more than one fluid are not supported yet");
-    }    MultiFluidValue EMPTY = new MultiFluidValue() {
         @Override
         public @NotNull Iterator<Entry> iterator() {
             return Collections.emptyIterator();
@@ -92,10 +79,33 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
         }
 
         @Override
+        public @NotNull Pair<MultiFluidValue, MultiFluidValue> split(short amount) {
+            return emptyPair;
+        }
+
+        @Override
         public boolean isEmpty() {
             return true;
         }
     };
+
+    static @NotNull MultiFluidValue single(@NotNull FluidType fluidType, short volume) {
+        if (volume == 0) return EMPTY;
+        if (volume < 0) throw new IllegalArgumentException("Negative volume");
+        return new SingleFluidValue(fluidType, volume);
+    }
+
+    private static int[] serialize(MultiFluidValue f) {
+        if (f.isEmpty()) return new int[]{};
+        if (f instanceof SingleFluidValue s) {
+            int i = FluidManager.getFluidId(s.getFluidType()) & 0xFFFF;
+            i |= (s.getVolume() << 16);
+
+            return new int[]{i};
+        }
+
+        throw new UnsupportedOperationException("Multi fluid values with more than one fluid are not supported yet");
+    }
 
     private static MultiFluidValue deserialize(IntSupplier supplier, int size) {
         if (size == 0) return EMPTY;
@@ -113,6 +123,14 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
     short forFluid(@NotNull FluidType type);
     @NotNull MultiFluidValue setFluid(@NotNull FluidType type, short value);
     @NotNull MultiFluidValue add(@NotNull MultiFluidValue fluid);
+
+    /**
+     * @param amount of volume that it should give to the left element.
+     *               If less then the amount it will return the lesser amount and empty in the right
+     * @return the left element has the size of amount, the right one has the rest
+     */
+    @NotNull Pair<MultiFluidValue, MultiFluidValue> split(short amount);
+
 
     default short getTotalVolume() {
         short result = 0;

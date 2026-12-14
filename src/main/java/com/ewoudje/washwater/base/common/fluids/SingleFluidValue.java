@@ -1,5 +1,7 @@
 package com.ewoudje.washwater.base.common.fluids;
 
+import com.ewoudje.washwater.base.common.WaterInfo;
+import it.unimi.dsi.fastutil.Pair;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,13 +63,37 @@ public class SingleFluidValue implements MultiFluidValue {
 
     @Override
     public @NotNull MultiFluidValue add(@NotNull MultiFluidValue fluid) {
+        if (fluid.isEmpty()) return this;
+        if (getVolume() + fluid.getTotalVolume() > WaterInfo.VOLUME_PER_BLOCK)
+            throw new IllegalArgumentException("Trying to add too much fluid");
+
         if (fluid instanceof SingleFluidValue s) {
-            if (s.getFluidType().equals(getFluidType()))
-                return new SingleFluidValue(getFluidType(), (short) (s.getVolume() + getVolume()));
+            if (s.getFluidType().equals(getFluidType())) {
+                int newVolume = s.getVolume() + getVolume();
+                return new SingleFluidValue(getFluidType(), (short) newVolume);
+            }
         }
 
         //TODO multifluids
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public @NotNull Pair<MultiFluidValue, MultiFluidValue> split(short amount) {
+        int amountToTake = amount;
+        int leftOver = getVolume() - amount;
+        MultiFluidValue right;
+        if (leftOver < 0) {
+            amountToTake = getVolume();
+            right = MultiFluidValue.EMPTY;
+        } else {
+            right = MultiFluidValue.single(getFluidType(), (short) leftOver);
+        }
+
+        return Pair.of(
+                MultiFluidValue.single(getFluidType(), (short) amountToTake),
+                right
+        );
     }
 
     @Override
