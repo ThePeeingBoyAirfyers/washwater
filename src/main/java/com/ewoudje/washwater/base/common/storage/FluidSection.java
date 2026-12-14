@@ -64,7 +64,7 @@ public interface FluidSection {
 
         @Override
         public void setVolume(int x, int y, int z, @NotNull MultiFluidValue fluids) {
-            // No operation, as this is an empty section.
+            throw new UnsupportedOperationException();
         }
 
         @Override

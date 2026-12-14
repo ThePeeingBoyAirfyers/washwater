@@ -22,18 +22,19 @@ public class DumbFluidSection extends UpgradeableFluidSection {
     public static final MapCodec<DumbFluidSection> CODEC = RecordCodecBuilder.mapCodec(b -> b.group(
             MultiFluidValue.CODEC.listOf().fieldOf("array").forGetter(s -> Arrays.asList(s.array)),
             Codec.INT.fieldOf("nonEmpty").forGetter(DumbFluidSection::getNonEmpty)
-    ).apply(b, (list, nonEmpty) -> new DumbFluidSection(list.toArray(new MultiFluidValue[16 * 16 * 16]), nonEmpty)));
+    ).apply(b, (list, nonEmpty) -> new DumbFluidSection(list.toArray(new MultiFluidValue[16 * 16 * 16]), nonEmpty, false)));
 
     private final MultiFluidValue[] array;
     private final ShortSet dirty = new ShortRBTreeSet();
     private int nonEmpty;
 
-    public DumbFluidSection() {
-        this(new MultiFluidValue[16 * 16 * 16], 0);
+    public DumbFluidSection(boolean isClientSide) {
+        this(new MultiFluidValue[16 * 16 * 16], 0, isClientSide);
         Arrays.fill(array, MultiFluidValue.EMPTY);
     }
 
-    public DumbFluidSection(MultiFluidValue[] iArray, int iNonEmpty) {
+    public DumbFluidSection(MultiFluidValue[] iArray, int iNonEmpty, boolean isClientSide) {
+        super(isClientSide);
         array = iArray;
         nonEmpty = iNonEmpty;
     }

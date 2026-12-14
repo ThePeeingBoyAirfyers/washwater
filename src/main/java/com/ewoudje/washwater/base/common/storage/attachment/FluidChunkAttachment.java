@@ -124,9 +124,9 @@ public class FluidChunkAttachment implements Iterable<FluidSection> {
             Level level = chunk.getLevel();
             FluidSection result;
             if (level == null) // Happens on worldgen
-                result = DefaultFluidSectionUpgradeStrategy.INSTANCE.upgrade(fluidSection, info);
+                result = DefaultFluidSectionUpgradeStrategy.INSTANCE.upgrade(fluidSection, info, false);
             else
-                result = FluidSectionUpgradeStrategy.REGISTRY.get(chunk.getLevel()).upgrade(fluidSection, info);
+                result = FluidSectionUpgradeStrategy.REGISTRY.get(chunk.getLevel()).upgrade(fluidSection, info, level.isClientSide());
 
             set(result);
             return result;
@@ -134,7 +134,6 @@ public class FluidChunkAttachment implements Iterable<FluidSection> {
 
         public void set(FluidSection fluidSection) {
             sections.set(i, fluidSection);
-            markDirty();
         }
 
         public void markDirty() {

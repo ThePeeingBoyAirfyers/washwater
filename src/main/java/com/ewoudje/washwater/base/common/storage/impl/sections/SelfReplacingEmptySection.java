@@ -13,6 +13,10 @@ import org.jetbrains.annotations.Nullable;
 
 public class SelfReplacingEmptySection extends UpgradeableFluidSection {
 
+    public SelfReplacingEmptySection(boolean iClientSide) {
+        super(iClientSide);
+    }
+
     @Override
     protected void volume(int x, int y, int z, @NotNull MultiFluidValue fluids) {
         if (fluids.size() == 1) {

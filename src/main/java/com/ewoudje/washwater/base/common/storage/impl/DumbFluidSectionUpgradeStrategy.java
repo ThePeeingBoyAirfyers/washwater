@@ -12,8 +12,8 @@ public class DumbFluidSectionUpgradeStrategy implements FluidSectionUpgradeStrat
     public static final DumbFluidSectionUpgradeStrategy INSTANCE = new DumbFluidSectionUpgradeStrategy();
 
     @Override
-    public FluidSection upgrade(FluidSection currentFluidSection, @NotNull FluidSectionUpgradeInfo info) {
-        var result = new DumbFluidSection();
+    public FluidSection upgrade(FluidSection currentFluidSection, @NotNull FluidSectionUpgradeInfo info, boolean clientSide) {
+        var result = new DumbFluidSection(clientSide);
 
         if (currentFluidSection != null)
             result.copyFrom(currentFluidSection);

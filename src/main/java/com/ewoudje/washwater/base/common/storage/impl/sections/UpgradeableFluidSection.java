@@ -14,14 +14,20 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class UpgradeableFluidSection implements FluidSection {
+    private final boolean clientSide;
     private FluidSectionContainer container;
     private FluidSection otherSection = null;
     private boolean isAcquired = false; // Yes this is not very safe
     private boolean acqDirty = false;
 
+
+    public UpgradeableFluidSection(boolean iClientSide) {
+        this.clientSide = iClientSide;
+    }
+
     protected void upgrade(@NotNull FluidSectionUpgradeInfo info) {
         if (container == null)
-            otherSection = DefaultFluidSectionUpgradeStrategy.INSTANCE.upgrade(this, info);
+            otherSection = DefaultFluidSectionUpgradeStrategy.INSTANCE.upgrade(this, info, clientSide);
         else
             otherSection = container.upgrade(this, info);
         if (isAcquired) otherSection.acquire();

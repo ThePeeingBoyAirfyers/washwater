@@ -28,17 +28,24 @@ public class SingleFluidSection extends UpgradeableFluidSection {
 
     private final FluidType fluidType;
     private final short[] volumes;
-    private final ShortSet dirty = new ShortRBTreeSet();
+    private final @Nullable ShortSet dirty;
     private int nonEmpty;
 
-    public SingleFluidSection(FluidType iFluidType) {
-        this(iFluidType, new short[16 * 16 * 16], 0);
+    public SingleFluidSection(FluidType iFluidType, boolean clientSide) {
+        super(clientSide);
+        this.fluidType = iFluidType;
+        this.volumes = new short[16 * 16 * 16];
+        this.nonEmpty = 0;
+        this.dirty = clientSide ? null : new ShortRBTreeSet();
     }
 
-    public SingleFluidSection(FluidType iFluidType, short[] iVolumes, int iNonEmpty) {
+    // For codec
+    private SingleFluidSection(FluidType iFluidType, short[] iVolumes, int iNonEmpty) {
+        super(false);
         this.fluidType = iFluidType;
         this.volumes = iVolumes;
         this.nonEmpty = iNonEmpty;
+        this.dirty = new ShortRBTreeSet();
     }
 
     @Override
@@ -60,7 +67,8 @@ public class SingleFluidSection extends UpgradeableFluidSection {
                 nonEmpty--;
             }
 
-            dirty.add(FluidSection.localPos2Short(x, y, z));
+            if (dirty != null)
+                dirty.add(FluidSection.localPos2Short(x, y, z));
             volumes[FluidSection.localPos2Short(x, y, z)] = v;
             markDirty();
         } else if (fluids.size() > 1) {
@@ -81,6 +89,7 @@ public class SingleFluidSection extends UpgradeableFluidSection {
 
     @Override
     protected @Nullable CustomPacketPayload updatePacket(SectionPos pos, UpdateRequestInfo info) {
+        if (dirty == null) return null;
         if (info.isFullUpdate()) {
             return new SingleFuidSectionPacket(pos, fluidType, volumes);
         } else {

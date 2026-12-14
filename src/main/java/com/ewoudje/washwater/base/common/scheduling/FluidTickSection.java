@@ -37,7 +37,7 @@ public class FluidTickSection extends CachedFluidRegion {
     }
 
     public static int getPhase(int x, int y, int z) {
-        return (Math.abs(x) % 2 | (Math.abs(y) % 2 << 1) | (Math.abs(z) % 2 << 2));
+        return ((y & 1) | ((x & 1) << 1) | ((z & 1) << 2));
     }
 
     public static int getSectionCoord(int w) {
@@ -62,6 +62,11 @@ public class FluidTickSection extends CachedFluidRegion {
                 int zW = zL + 8 + (z << 4);
                 tickFluid(xW, yW, zW);
             });
+
+            if (waterfallFix != null) {
+                waterfallFix.apply();
+                waterfallFix = null;
+            }
         } finally {
             for (int j = 0; j < 8; j++) {
                 if (blockSections[j] == null) continue;
@@ -72,11 +77,6 @@ public class FluidTickSection extends CachedFluidRegion {
 
         liveTicks.swap();
         liveTicks.getOther().clear();
-
-        if (waterfallFix != null) {
-            waterfallFix.apply();
-            waterfallFix = null;
-        }
 
         tickTracker.apply();
         currentCtx = null;

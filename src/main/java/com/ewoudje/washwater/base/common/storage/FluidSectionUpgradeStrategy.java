@@ -12,5 +12,5 @@ public interface FluidSectionUpgradeStrategy extends LevelConfigurationInterface
     LevelConfigurationRegistry<FluidSectionUpgradeStrategy> REGISTRY =
             LevelConfigurationRegistry.create(WashWater.resource("upgrade_strategy"), LevelConfigurationSide.COMMON, DefaultFluidSectionUpgradeStrategy::new);
 
-    FluidSection upgrade(@Nullable FluidSection currentFluidSection, @NotNull FluidSectionUpgradeInfo info);
+    FluidSection upgrade(@Nullable FluidSection currentFluidSection, @NotNull FluidSectionUpgradeInfo info, boolean clientSided);
 }

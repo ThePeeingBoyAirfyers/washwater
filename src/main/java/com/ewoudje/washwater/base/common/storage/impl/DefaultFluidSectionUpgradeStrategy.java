@@ -16,14 +16,14 @@ public class DefaultFluidSectionUpgradeStrategy implements FluidSectionUpgradeSt
     public static final DefaultFluidSectionUpgradeStrategy INSTANCE = new DefaultFluidSectionUpgradeStrategy();
 
     @Override
-    public FluidSection upgrade(@Nullable FluidSection currentFluidSection, @NotNull FluidSectionUpgradeInfo info) {
+    public FluidSection upgrade(@Nullable FluidSection currentFluidSection, @NotNull FluidSectionUpgradeInfo info, boolean clientSide) {
         FluidSection result;
         if (info == EnumUpgradeInfo.EMPTY) {
-            result = new SelfReplacingEmptySection();
+            result = new SelfReplacingEmptySection(clientSide);
         } else if (info instanceof SingleFluidUpgradeInfo(FluidType fluidType)) {
-            result = new SingleFluidSection(fluidType);
+            result = new SingleFluidSection(fluidType, clientSide);
         } else if (info == EnumUpgradeInfo.MULTIPLE) {
-            result = new DumbFluidSection();
+            result = new DumbFluidSection(clientSide);
         } else throw new IllegalArgumentException("Unknown upgrade info: " + info);
 
         if (currentFluidSection != null)
