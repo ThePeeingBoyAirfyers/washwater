@@ -71,7 +71,8 @@ public class FluidSectionManager {
     public static BlockState getBlockStateFromFluidSection(FluidSection fluidSection, int x, int y, int z, BlockState og) {
         MultiFluidValue result = fluidSection.getFluids(x, y, z);
 
-        if (result.isEmpty()) return og;
+        // If the block provides its own fluidstate we want to override that even if the fluids are no fluids
+        if (result.isEmpty() && og.getFluidState().isEmpty()) return og;
         if (og.isAir() && result.getTotalVolume() > 100)
             return FluidManager.getFluidState(result).createLegacyBlock();
 
@@ -79,12 +80,7 @@ public class FluidSectionManager {
     }
 
     public static FluidState getFluidStateFromFluidSection(FluidSection fluidSection, int x, int y, int z, FluidState og) {
-        MultiFluidValue result = fluidSection.getFluids(x, y, z);
-
-        if (result.isEmpty()) return og;
-        if (og.isEmpty() && result.getTotalVolume() > 100)
-            og = FluidManager.getFluidState(result);
-        return og;
+        return FluidManager.getFluidState(fluidSection.getFluids(x, y, z));
     }
 
     public static FluidSection getIfAbsent(Level level, Long2ObjectMap<FluidSection> sections, int x, int y, int z) {

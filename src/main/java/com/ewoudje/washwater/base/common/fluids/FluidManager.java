@@ -52,7 +52,8 @@ public class FluidManager {
     }
 
     public static FluidState getFluidState(MultiFluidValue fluidValue) { //TODO multifluids
-        if (fluidValue.isEmpty()) return Fluids.EMPTY.defaultFluidState();
+        if (fluidValue.isEmpty() || fluidValue.getTotalVolume() < 100)
+            return Fluids.EMPTY.defaultFluidState();
 
         var entry = fluidValue.iterator().next();
         var fluidType = getFluidForType(entry.fluidType());

@@ -27,7 +27,8 @@ public abstract class MixinServerCommonPacketListenerImpl {
         if (packet.type() == GamePacketTypes.CLIENTBOUND_BLOCK_UPDATE) {
             var update = (ClientboundBlockUpdatePacket) packet;
             var fluid = ((IFluidState) update.getBlockState().getFluidState()).ww€getFluid();
-            if (!fluid.isEmpty())
+            // Yea this is a whole book, maybe we should look into some kind of flag?
+            if (!fluid.isEmpty() || !update.getBlockState().getBlock().defaultBlockState().getFluidState().isEmpty())
                 send(new OneFluidUpdatePacket(update.getPos(), fluid).toVanillaClientbound());
         } else if (packet.type() == GamePacketTypes.CLIENTBOUND_SECTION_BLOCKS_UPDATE) {
             var update = (ClientboundSectionBlocksUpdatePacketAccessor) packet;

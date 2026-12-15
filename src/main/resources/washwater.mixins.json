@@ -16,6 +16,7 @@
     "base.common.MixinPistonStructureResolver",
     "base.common.MixinProtoChunk",
     "base.common.MixinServerLevel",
+    "base.common.fake_blockstates.MixinBlock",
     "base.common.fake_blockstates.MixinCrudeIncrementalIntIdentityHashBiMap",
     "base.common.fake_blockstates.MixinFluidState",
     "base.common.fake_blockstates.MixinIdMapper",
