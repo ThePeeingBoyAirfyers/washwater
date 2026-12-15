@@ -125,7 +125,9 @@ public class PrecisionBucketItem extends Item {
     public int getBarColor(ItemStack itemStack) {
         MultiFluidValue fluid = itemStack.get(WWDataComponentTypes.FLUID_VALUE);
         if (fluid == null || fluid.isEmpty()) return 0;
-        return FluidManager.getFluidState(fluid).createLegacyBlock().getBlock().defaultMapColor().col;
+        var e = fluid.iterator().next();
+
+        return FluidManager.getFluidForType(e.fluidType()).defaultFluidState().createLegacyBlock().getBlock().defaultMapColor().col;
     }
 
     @Override

@@ -132,7 +132,9 @@ public class WWNetworking {
 
     public static void sendSectionUpdateOutOfOrder(ServerLevel level, SectionPos pos, short[] forceInclude) {
         synchronized (DIRTY_SECTIONS) {
-            DIRTY_SECTIONS.get(level).remove(pos.asLong());
+            var dirties = DIRTY_SECTIONS.get(level);
+            if (dirties != null)
+                dirties.remove(pos.asLong());
         }
 
         sendSectionUpdate(level, pos, new UpdateRequestInfo.MustIncludeUpdate(forceInclude));

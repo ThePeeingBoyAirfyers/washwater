@@ -53,10 +53,11 @@ public class FluidMovement {
 
     private static short planAddFluid(Level level, BlockPos pos, FluidType type, short amount, Long2ShortMap plan) {
         int maxDisplacement = Config.MAX_DISPLACEMENT_DISTANCE.getAsInt();
-        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos().set(pos);
+        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         short remainder = amount;
 
         for (int i = 0; i <= maxDisplacement && remainder > 0; i++) {
+            mutablePos.set(pos.getX(), pos.getY() + i, pos.getZ());
             if (FluidUtil.isSolid(level, mutablePos)) return remainder;
             MultiFluidValue fluid = FluidUtil.getFluids(level, mutablePos);
 
@@ -69,7 +70,7 @@ public class FluidMovement {
 
             plan.put(mutablePos.asLong(), amountToBeMoved);
             remainder -= amountToBeMoved;
-            mutablePos.move(0, 1, 0);
+
         }
 
         return remainder;
