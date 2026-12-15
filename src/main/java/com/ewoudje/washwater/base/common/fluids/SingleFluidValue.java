@@ -109,4 +109,9 @@ public class SingleFluidValue implements MultiFluidValue {
     public int hashCode() {
         return Objects.hashCode(entry);
     }
+
+    @Override
+    public String toString() {
+        return entry.fluidType() + ", " + getVolume();
+    }
 }

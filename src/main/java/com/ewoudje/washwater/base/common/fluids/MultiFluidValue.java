@@ -98,6 +98,11 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
         public boolean equals(Object obj) {
             return obj == this;
         }
+
+        @Override
+        public String toString() {
+            return "empty";
+        }
     };
 
     static @NotNull MultiFluidValue single(@NotNull FluidType fluidType, short volume) {

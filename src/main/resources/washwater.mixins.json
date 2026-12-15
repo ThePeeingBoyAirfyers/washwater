@@ -33,6 +33,7 @@
     "accessors.ChunkBuilderAccessor",
     "accessors.SodiumWorldRendererAccessor",
     "base.client.MixinChunkBuilderMeshingTask",
+    "base.client.MixinDebugScreenOverlay",
     "base.client.MixinFluidRendererFactory",
     "base.client.MixinLevelSlice",
     "base.common.fake_blockstates.MixinBlockStatePredictionHandler",
