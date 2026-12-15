@@ -1,6 +1,6 @@
 package com.ewoudje.washwater.mixin.base.common;
 
-import com.ewoudje.washwater.base.common.flow.WaterDisplacement;
+import com.ewoudje.washwater.base.common.flow.FluidMovement;
 import com.ewoudje.washwater.base.common.fluids.FluidUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +17,7 @@ public class MixinPistonBaseBlock {
     @Inject(at = @At("HEAD"), method = "moveBlocks", cancellable = true)
     private void moveBlocks(Level level, BlockPos pos, Direction facing, boolean extending, CallbackInfoReturnable<Boolean> cir) {
         if (!FluidUtil.hasFluid(level, pos.relative(facing))) return;
-        WaterDisplacement.DisplacementPlan plan = WaterDisplacement.planFluidDisplacements(level, pos.relative(facing));
+        FluidMovement.DisplacementPlan plan = FluidMovement.planFluidDisplacements(level, pos.relative(facing));
         if (plan.remainder() != 0) {
             cir.cancel();
         }

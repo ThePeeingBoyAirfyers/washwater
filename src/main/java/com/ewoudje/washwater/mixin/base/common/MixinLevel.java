@@ -1,6 +1,6 @@
 package com.ewoudje.washwater.mixin.base.common;
 
-import com.ewoudje.washwater.base.common.flow.WaterDisplacement;
+import com.ewoudje.washwater.base.common.flow.FluidMovement;
 import com.ewoudje.washwater.base.common.fluids.BlockFluidProperties;
 import com.ewoudje.washwater.base.common.fluids.FluidUtil;
 import net.minecraft.core.BlockPos;
@@ -29,10 +29,10 @@ public class MixinLevel {
         if (!FluidUtil.hasFluid((Level) (Object) this, pos)) return;
         if (!BlockFluidProperties.isSolid((Level) (Object) this, newState, pos.getX(), pos.getY(), pos.getZ())) return;
 
-        WaterDisplacement.DisplacementPlan plan = WaterDisplacement.planFluidDisplacements((Level) (Object) this, pos);
+        FluidMovement.DisplacementPlan plan = FluidMovement.planFluidDisplacements((Level) (Object) this, pos);
         if (plan.remainder() == 0) {
             if (!this.isClientSide) {
-                WaterDisplacement.applyDisplacements((Level) (Object) this, plan);
+                plan.apply((Level) (Object) this);
             }
         } else {
             cir.setReturnValue(false);

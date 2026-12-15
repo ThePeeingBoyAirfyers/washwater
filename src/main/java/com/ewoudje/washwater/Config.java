@@ -82,6 +82,7 @@ public class Config {
                     "minecraft:sugarcane",
                     "minecraft:deadbush",
                     "minecraft:fern",
+                    "minecraft:sugar_cane",
                     "minecraft:.*_mushroom"
             ), () -> ".*:vine", Config::isValidRegex);
 

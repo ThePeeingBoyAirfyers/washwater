@@ -1,6 +1,6 @@
 package com.ewoudje.washwater.mixin.base.common;
 
-import com.ewoudje.washwater.base.common.flow.WaterDisplacement;
+import com.ewoudje.washwater.base.common.flow.FluidMovement;
 import com.ewoudje.washwater.base.common.fluids.FluidUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +23,7 @@ public class MixinPistonStructureResolver {
         for (int i = 1; i < 13; i++) {
             BlockPos offsetPos = originPos.relative(direction, i);
             if (FluidUtil.hasFluid(level, offsetPos)) {
-                WaterDisplacement.DisplacementPlan plan = WaterDisplacement.planFluidDisplacements(level, offsetPos);
+                FluidMovement.DisplacementPlan plan = FluidMovement.planFluidDisplacements(level, offsetPos);
                 if (plan.remainder() != 0) {
                     cir.cancel();
                     return;

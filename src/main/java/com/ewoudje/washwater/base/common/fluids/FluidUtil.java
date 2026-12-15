@@ -1,6 +1,6 @@
 package com.ewoudje.washwater.base.common.fluids;
 
-import com.ewoudje.washwater.WashWater;
+import com.ewoudje.washwater.base.common.flow.FluidMovement;
 import com.ewoudje.washwater.base.common.scheduling.FluidTicker;
 import com.ewoudje.washwater.base.common.storage.FluidSectionManager;
 import com.ewoudje.washwater.util.DirectionUtils;
@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -22,50 +21,27 @@ public class FluidUtil {
         throw new IllegalStateException();
     }
 
+    /**
+     * @deprecated Use FluidMovement.planAddFluid instead
+     */
+    @Deprecated
     public static int addVolume(Level level, BlockPos pos, FluidType type, int volume) {
-        //TODO make this smarter we check column then add to single block then go up check column then add
-        if (canAddVolume(level, pos, type, volume) == 0) return 0;
-
-        short oldVolume = getAllVolume(level, pos);
-        short spaceLeft = (short) (VOLUME_OF_BLOCK - oldVolume);
-        int transaction = Math.min(volume, spaceLeft);
-        var chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-        var fluidChunk = FluidSectionManager.getAttachmentFor(chunk);
-
-        fluidChunk.addFluidVolume(
-                pos.getX(), pos.getY(), pos.getZ(),
-                type, (short) Math.min(spaceLeft, volume)
-        );
-        FluidTicker.tickFluid((ServerLevel) level, pos);
-        if (transaction < volume) {
-            //TODO limit the check amount....
-            transaction += addVolume(level, pos.above(), type, volume - transaction);
-        }
-        return transaction;
+        FluidMovement.DisplacementPlan plan = FluidMovement.planAddFluid(level, pos, MultiFluidValue.single(type, (short) volume));
+        return plan.apply(level);
     }
 
+    /**
+     * @deprecated Use FluidMovement.planAddFluid instead
+     */
+    @Deprecated
     public static int canAddVolume(Level level, BlockPos pos, FluidType type, int volume) {
-        if (pos.getY() < level.getMinBuildHeight() || pos.getY() > level.getMaxBuildHeight()) return 0;
-        if (volume < 0) throw new IllegalArgumentException("Negative volume");
-        if (volume == 0) return 0;
-        if (FluidUtil.isSolid(level, pos)) return 0;
-
-        short oldVolume = getAllVolume(level, pos);
-        if (oldVolume < 0) {
-            WashWater.LOGGER.warn("Tried to add water volume to a non-air block");
-            return 0;
-        }
-
-        short spaceLeft = (short) (VOLUME_OF_BLOCK - oldVolume);
-        int transaction = Math.min(volume, spaceLeft);
-        if (transaction < volume) {
-            //TODO limit the check amount....
-            transaction += canAddVolume(level, pos.above(), type, volume - transaction);
-        }
-        return transaction;
+        FluidMovement.DisplacementPlan plan = FluidMovement.planAddFluid(level, pos, MultiFluidValue.single(type, (short) volume));
+        if (plan.remainder() == 0) return volume;
+        return plan.fluidToBeMoved();
     }
 
     public static int drainVolume(Level level, BlockPos pos, FluidType fluidType, int volume) {
+        //TODO make it plan too
         int canDrainVolume = canDrainVolume(level, pos, fluidType, volume);
         if (canDrainVolume == 0) return 0;
 
@@ -99,7 +75,7 @@ public class FluidUtil {
     }
 
     public static int canDrainVolume(Level level, BlockPos pos, FluidType fluidType, int volume) {
-        if (pos.getY() < level.getMinBuildHeight() || pos.getY() > level.getMaxBuildHeight()) return 0;
+        if (level.isOutsideBuildHeight(pos)) return 0;
         if (volume < 0) throw new IllegalArgumentException("Negative volume");
         if (volume == 0) return 0;
         if (FluidUtil.isSolid(level, pos)) return 0;
@@ -113,7 +89,7 @@ public class FluidUtil {
     }
 
     public static short getAllVolume(Level level, int x, int y, int z) {
-        if (y < level.getMinBuildHeight() || y > level.getMaxBuildHeight()) return 0;
+        if (level.isOutsideBuildHeight(y)) return 0;
         var chunk = level.getChunk(x >> 4, z >> 4);
         var fluidChunk = FluidSectionManager.getAttachmentFor(chunk);
         return fluidChunk.getAllVolume(x, y, z);
@@ -123,22 +99,24 @@ public class FluidUtil {
         return getVolume(level, pos.getX(), pos.getY(), pos.getZ(), type);
     }
 
-    public static void setVolume(ServerLevel level, BlockPos pos, MultiFluidValue fluids) {
+    public static void setVolume(Level level, BlockPos pos, MultiFluidValue fluids) {
         setVolume(level, pos.getX(), pos.getY(), pos.getZ(), fluids);
     }
 
-    public static void setVolume(ServerLevel level, int x, int y, int z, MultiFluidValue fluids) {
-        if (y < level.getMinBuildHeight() || y > level.getMaxBuildHeight()) return;
+    public static void setVolume(Level level, int x, int y, int z, MultiFluidValue fluids) {
+        if (level.isOutsideBuildHeight(y)) return;
         var chunk = level.getChunk(x >> 4, z >> 4);
         var fluidChunk = FluidSectionManager.getAttachmentFor(chunk);
         fluidChunk.setVolume(x & 15, y, z & 15, fluids);
 
-        if (!fluids.isEmpty()) {
-            FluidTicker.tickFluid(level, x, y, z);
-        }
+        if (level instanceof ServerLevel sl) {
+            if (!fluids.isEmpty()) {
+                FluidTicker.tickFluid(sl, x, y, z);
+            }
 
-        for (var direction : DirectionUtils.HORIZONTAL_TOP) {
-            FluidTicker.tickIfFluid(level, x + direction.getStepX(), y + direction.getStepY(), z + direction.getStepZ());
+            for (var direction : DirectionUtils.HORIZONTAL_TOP) {
+                FluidTicker.tickIfFluid(sl, x + direction.getStepX(), y + direction.getStepY(), z + direction.getStepZ());
+            }
         }
     }
 
@@ -151,7 +129,7 @@ public class FluidUtil {
     }
 
     public static short getVolume(LevelChunk chunk, int x, int y, int z, FluidType type) {
-        if (y < chunk.getMinBuildHeight() || y > chunk.getMaxBuildHeight()) return 0;
+        if (chunk.isOutsideBuildHeight(y)) return 0;
         return FluidSectionManager.getAttachmentFor(chunk).getVolume(x, y, z, type);
     }
 
@@ -168,7 +146,7 @@ public class FluidUtil {
     }
 
     public static boolean isSolid(Level level, BlockPos pos) {
-        if (pos.getY() < level.getMinBuildHeight()) return true;
+        if (level.isOutsideBuildHeight(pos)) return true;
         BlockState state = level.getBlockState(pos);
         return BlockFluidProperties.isSolid(level, state, pos.getX(), pos.getY(), pos.getZ());
     }
@@ -184,9 +162,5 @@ public class FluidUtil {
 
     public static MultiFluidValue getFluids(@NotNull LevelChunk chunk, int x, int y, int z) {
         return FluidSectionManager.getAttachmentFor(chunk).getFluids(x, y, z);
-    }
-
-    public static boolean isBlockFluidCapable(BlockState state) {
-        return state.isAir() || state.hasProperty(BlockStateProperties.WATERLOGGED);
     }
 }
