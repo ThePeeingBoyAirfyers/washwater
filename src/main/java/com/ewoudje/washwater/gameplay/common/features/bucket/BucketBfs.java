@@ -3,17 +3,15 @@ package com.ewoudje.washwater.gameplay.common.features.bucket;
 import com.ewoudje.washwater.base.common.WaterInfo;
 import com.ewoudje.washwater.base.common.fluids.FluidUtil;
 import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
-import com.ewoudje.washwater.collections.WWDataComponentTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.LinkedList;
 import java.util.Queue;
 
+//TODO code should be rewritten
 public class BucketBfs {
 
     private static final int RADIUS = WaterInfo.PRECISION_BUCKET_RADIUS;
@@ -21,56 +19,32 @@ public class BucketBfs {
     private BucketBfs() {
     }
 
-    public static void runBucketBFS(Level iLevel, BlockPos iPos, ItemStack iStack, Player iPlayer) {
-        Level level = iLevel;
-        BlockPos pos = iPos;
+    public static short findFluid(Level level, BlockPos pos, FluidType type, short amount) {
         int xX = pos.getX() - RADIUS;
         int zZ = pos.getZ() - RADIUS;
 
         Queue<Node> queue = new LinkedList<>();
         queue.add(new Node(RADIUS, RADIUS, 0));
+
+        short lookingFor = amount;
         while (!queue.isEmpty()) {
             Node popped = queue.poll();
             BlockPos nodePos = getAbsolutePos(xX, zZ, pos, popped, 0, 0);
-            if (!isBlockWater(level, nodePos) || popped.distance > RADIUS) {
-                continue;
-            }
-            if (precisionBucketPickup(level, nodePos, iStack, iPlayer)) {
-                return;
-            }
+            if (popped.distance > RADIUS) continue;
+            MultiFluidValue fluid = FluidUtil.getFluids(level, nodePos);
+
+            short amountOfFluid = fluid.forFluid(type);
+            if (amountOfFluid == 0) continue;
+            short toTake = (short) Math.min(amountOfFluid, lookingFor);
+
+            FluidUtil.setVolume(level, nodePos, fluid.setFluid(type, (short) (amountOfFluid - toTake)));
+            lookingFor -= toTake;
+
+            if (lookingFor == 0) return amount;
             addNeighbours(popped, queue);
         }
-    }
 
-    public static boolean precisionBucketPickup(Level level, BlockPos targetPos, ItemStack itemStack, Player player) {
-        int fillLevel = 0;
-        if (itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL) != null) {
-            fillLevel = itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL);
-        }
-        if (fillLevel == WaterInfo.PRECISION_BUCKET_CAPACITY)
-            return true;
-
-        int bucketRemainingSpace = WaterInfo.PRECISION_BUCKET_CAPACITY - fillLevel;
-        if (!level.isClientSide) {
-            short oldVolume = FluidUtil.getVolume(level, targetPos, WaterInfo.WATER_TYPE);
-            int newVolume = 0;
-            int newBucketFillLevel;
-            if (oldVolume > bucketRemainingSpace) {
-                newVolume = oldVolume - bucketRemainingSpace;
-                newBucketFillLevel = WaterInfo.PRECISION_BUCKET_CAPACITY;
-            } else {
-                newBucketFillLevel = fillLevel + oldVolume;
-            }
-            if (newVolume > 0) {
-                FluidUtil.setVolume((ServerLevel) level, targetPos, MultiFluidValue.single(WaterInfo.WATER_TYPE, (short) newVolume));
-            } else {
-                FluidUtil.setVolume((ServerLevel) level, targetPos, MultiFluidValue.single(WaterInfo.WATER_TYPE, (short) newVolume));
-            }
-            itemStack.set(WWDataComponentTypes.BUCKET_FILL_LEVEL, newBucketFillLevel);
-            return newBucketFillLevel == WaterInfo.PRECISION_BUCKET_CAPACITY;
-        } else {
-            return true;
-        }
+        return (short) (amount - lookingFor);
     }
 
     private static void addNeighbours(Node popped, Queue<Node> queue) {
@@ -81,10 +55,6 @@ public class BucketBfs {
                 queue.add(new Node(popped.x + dir.getStepX(), popped.z + dir.getStepZ(), popped.distance + 1));
             }
         }
-    }
-
-    private static boolean isBlockWater(Level level, BlockPos iPos) {
-        return FluidUtil.getVolume(level, iPos, FluidUtil.WATER_TYPE) > 0;
     }
 
     private static BlockPos getAbsolutePos(int xX, int zZ, BlockPos pos, Node popped, int offsetX, int offsetZ) {

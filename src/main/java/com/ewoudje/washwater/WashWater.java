@@ -1,5 +1,6 @@
 package com.ewoudje.washwater;
 
+import com.ewoudje.washwater.collections.WWCapabilities;
 import com.mojang.logging.LogUtils;
 import com.ewoudje.washwater.base.common.WWNetworking;
 import com.ewoudje.washwater.base.common.fluids.BlockFluidProperties;
@@ -47,6 +48,7 @@ public class WashWater {
         WWDataComponentTypes.register(modEventBus);
         WWBlockEntities.register(modEventBus);
         WWAttachments.register(modEventBus);
+        WWCapabilities.register(modEventBus);
         WWNetworking.register(modEventBus);
         WWImplementations.register(modEventBus, FMLEnvironment.dist.isClient());
         WorldPerfTest.register(modEventBus);

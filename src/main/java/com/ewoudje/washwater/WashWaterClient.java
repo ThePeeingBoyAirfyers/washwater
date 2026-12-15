@@ -1,8 +1,7 @@
 package com.ewoudje.washwater;
 
-import com.ewoudje.washwater.base.client.LilyPadBakedModel;
+import com.ewoudje.washwater.gameplay.client.LilyPadBakedModel;
 import com.ewoudje.washwater.base.client.fluid_rendering.WWFluidRendererFactory;
-import com.ewoudje.washwater.base.common.WaterInfo;
 import com.ewoudje.washwater.collections.WWDataComponentTypes;
 import com.ewoudje.washwater.debug.DebugFluidRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -32,14 +31,11 @@ public class WashWaterClient {
     }
 
     private void registerItemProperties() {
-        ItemProperties.register(PRECISION_BUCKET.get(), ResourceLocation.parse("bucketlevel"), (itemStack, clientWorld, livingEntity, seed) -> {
-            if (!itemStack.has(WWDataComponentTypes.BUCKET_FILL_LEVEL)) {
-                itemStack.set(WWDataComponentTypes.BUCKET_FILL_LEVEL, 0);
-                return 0f;
-            }
+        ItemProperties.register(PRECISION_BUCKET.get(), ResourceLocation.parse("bucket_level"), (itemStack, clientWorld, livingEntity, seed) -> {
+            if (!itemStack.has(WWDataComponentTypes.FLUID_VALUE)) return 0f;
 
             //noinspection DataFlowIssue
-            return (itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL) / (float) WaterInfo.VOLUME_PER_BLOCK);
+            return (itemStack.get(WWDataComponentTypes.FLUID_VALUE).getTotalVolume() / (float) Config.PRECISION_BUCKET_CAPACITY.getAsInt());
         });
     }
 }

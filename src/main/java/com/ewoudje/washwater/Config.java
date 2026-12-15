@@ -23,7 +23,7 @@ public class Config {
     public static final ModConfigSpec.IntValue PRECISION_BUCKET_CAPACITY = BUILDER
             .comment("How many units of volume the precision bucket should hold")
             .gameRestart() //TODO this shouldnt be the case
-            .defineInRange("precisionBucketCapacity", 1000, 1, Integer.MAX_VALUE);
+            .defineInRange("precisionBucketCapacity", 1000, 1, Short.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue VOLUME_PER_BLOCK = BUILDER
             .comment("How many units of volume should be in a block")

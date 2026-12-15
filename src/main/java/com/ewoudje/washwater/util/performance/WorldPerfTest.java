@@ -3,6 +3,7 @@ package com.ewoudje.washwater.util.performance;
 import com.ewoudje.washwater.Config;
 import com.ewoudje.washwater.base.common.WWStats;
 import com.ewoudje.washwater.collections.WWBlocks;
+import com.ewoudje.washwater.collections.WWItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -83,6 +84,7 @@ public class WorldPerfTest {
     private static void bucketDrop(PlayerEvent.PlayerLoggedInEvent event) {
         event.getEntity().getInventory().add(new ItemStack(Items.WATER_BUCKET));
         event.getEntity().getInventory().add(new ItemStack(Items.LAVA_BUCKET));
+        event.getEntity().getInventory().add(new ItemStack(WWItems.PRECISION_BUCKET.asItem()));
     }
 
     private static void oldOverworld(Screen screen) {

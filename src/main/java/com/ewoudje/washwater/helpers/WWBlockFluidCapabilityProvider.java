@@ -1,5 +1,6 @@
-package com.ewoudje.washwater.base.common;
+package com.ewoudje.washwater.helpers;
 
+import com.ewoudje.washwater.base.common.WaterInfo;
 import com.ewoudje.washwater.base.common.fluids.FluidManager;
 import com.ewoudje.washwater.base.common.fluids.FluidUtil;
 import net.minecraft.core.BlockPos;
@@ -14,8 +15,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class BlockCapabilityFluidProvider implements IBlockCapabilityProvider<IFluidHandler, Direction> {
-    public static final BlockCapabilityFluidProvider INSTANCE = new BlockCapabilityFluidProvider();
+public class WWBlockFluidCapabilityProvider implements IBlockCapabilityProvider<IFluidHandler, Direction> {
+    public static final WWBlockFluidCapabilityProvider INSTANCE = new WWBlockFluidCapabilityProvider();
 
     @Override
     public @Nullable IFluidHandler getCapability(
@@ -29,6 +30,8 @@ public class BlockCapabilityFluidProvider implements IBlockCapabilityProvider<IF
         return new OneFluidHandler(level, blockPos);
     }
 
+    //TODO we prob want to use AbstractFluidCapability instead..
+    // Currently it can push higher then the source which is questionable
     private class OneFluidHandler implements IFluidHandler {
         private final Level level;
         private final BlockPos pos;

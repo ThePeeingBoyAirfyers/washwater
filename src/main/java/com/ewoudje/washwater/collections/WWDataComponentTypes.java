@@ -1,7 +1,7 @@
 package com.ewoudje.washwater.collections;
 
-import com.mojang.serialization.Codec;
 import com.ewoudje.washwater.WashWater;
+import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
@@ -14,8 +14,12 @@ public class WWDataComponentTypes {
 
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, WashWater.MOD_ID);
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BUCKET_FILL_LEVEL = register("bucket_fill_level",
-            builder -> builder.persistent(Codec.INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MultiFluidValue>> FLUID_VALUE = register(
+            "fluid",
+            builder -> builder
+                    .persistent(MultiFluidValue.CODEC)
+                    .networkSynchronized(MultiFluidValue.STREAM_CODEC)
+    );
 
     private WWDataComponentTypes() {
         throw new IllegalStateException("Utility class");

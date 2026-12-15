@@ -1,14 +1,17 @@
 package com.ewoudje.washwater.gameplay.common.features.bucket;
 
+import com.ewoudje.washwater.Config;
 import com.ewoudje.washwater.base.common.WaterInfo;
+import com.ewoudje.washwater.base.common.flow.FluidMovement;
+import com.ewoudje.washwater.base.common.fluids.FluidManager;
 import com.ewoudje.washwater.base.common.fluids.FluidUtil;
+import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
 import com.ewoudje.washwater.collections.WWDataComponentTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.common.SoundActions;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -32,33 +36,23 @@ public class PrecisionBucketItem extends Item {
     }
 
     public static boolean precisionBucketPlace(Level level, BlockPos targetPos, ItemStack itemStack, Player player) {
-        int fillLevel = 0;
-        if (itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL) != null) {
-            fillLevel = itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL);
-        }
-        if (fillLevel == 0)
+        MultiFluidValue fluid = itemStack.get(WWDataComponentTypes.FLUID_VALUE);
+        if (fluid == null || fluid.isEmpty())
             return false;
-        int newBucketFillLevel = 0;
-        if (level.getBlockState(targetPos).isAir() || !level.getBlockState(targetPos).getFluidState().isEmpty()) {
-            if (FluidUtil.canAddVolume(level, targetPos, WaterInfo.WATER_TYPE, fillLevel) == fillLevel) {
-                if (!level.isClientSide)
-                    FluidUtil.addVolume(level, targetPos, WaterInfo.WATER_TYPE, fillLevel);
-                itemStack.set(WWDataComponentTypes.BUCKET_FILL_LEVEL, newBucketFillLevel);
-                return true;
-            }
-        }
-        return false;
-    }
 
-    public static boolean smartPickup(Level level, BlockPos centrePos, ItemStack itemStack, Player player) {
-        if (!level.isClientSide) {
-            BucketBfs.runBucketBFS(level, centrePos, itemStack, player);
-            return true;
-        }
+        if (FluidUtil.isSolid(level, targetPos)) return false;
+        var plan = FluidMovement.planAddFluid(level, targetPos, fluid);
+        if (plan.doesNothing()) return false;
+
+        short moved = plan.apply(level);
+        int newValue = fluid.forFluid(plan.type()) - moved;
+        assert newValue >= 0;
+
+        itemStack.set(WWDataComponentTypes.FLUID_VALUE, fluid.setFluid(plan.type(), (short) newValue));
         return true;
     }
 
-    public InteractionResult useOn(UseOnContext useOnContext) {
+    public @NotNull InteractionResult useOn(UseOnContext useOnContext) {
         Level level = useOnContext.getLevel();
         Player player = useOnContext.getPlayer();
 
@@ -75,21 +69,49 @@ public class PrecisionBucketItem extends Item {
             }
 
         } else {
-            smartPickup(level, targetPos, itemStack, player);
+            return pickup(level, targetPos, itemStack);
         }
 
         return InteractionResult.PASS;
     }
 
+    private @NotNull InteractionResult pickup(Level level, BlockPos pos, ItemStack itemStack) {
+        MultiFluidValue fluidValue = FluidUtil.getFluids(level, pos);
+        var iter = fluidValue.iterator();
+        if (!iter.hasNext()) return InteractionResult.PASS;
+        var entry = iter.next();
+        if (iter.hasNext()) throw new UnsupportedOperationException();
+
+        MultiFluidValue fluid = itemStack.get(WWDataComponentTypes.FLUID_VALUE);
+        if (fluid == null) fluid = MultiFluidValue.EMPTY;
+        short amountOfFluid = fluid.forFluid(entry.fluidType());
+        // DO NOT add another fluid
+        if (!fluid.isEmpty() && amountOfFluid == 0)
+            return InteractionResult.PASS;
+
+        short amountLookedFor = (short) (Config.PRECISION_BUCKET_CAPACITY.getAsInt() - amountOfFluid);
+        if (amountLookedFor == 0) return InteractionResult.PASS;
+
+        if (!level.isClientSide()) {
+            short amountFound = BucketBfs.findFluid(level, pos, entry.fluidType(), amountLookedFor);
+            itemStack.set(
+                    WWDataComponentTypes.FLUID_VALUE,
+                    fluid.setFluid(entry.fluidType(), (short) (amountOfFluid + amountFound))
+            );
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public void appendHoverText(ItemStack itemStack, TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        Integer bucketFillLevel = itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL);
+        MultiFluidValue bucketFillLevel = itemStack.get(WWDataComponentTypes.FLUID_VALUE);
 
-        if (bucketFillLevel != null) {
-            String toolTipText = "Bucket contains: " + bucketFillLevel + " levels " + "of fluid";
+        if (bucketFillLevel != null && !bucketFillLevel.isEmpty()) {
+            String toolTipText = "Bucket contains: " + bucketFillLevel.getTotalVolume() + " amount of of fluid";
             list.add(Component.literal(toolTipText));
         } else {
-            String toolTipText = "Bucket contains: " + 0 + " levels " + "of fluid";
+            String toolTipText = "Bucket is empty";
             list.add(Component.literal(toolTipText));
         }
     }
@@ -101,15 +123,18 @@ public class PrecisionBucketItem extends Item {
 
     @Override
     public int getBarColor(ItemStack itemStack) {
-        return Mth.color(0.22f, 0.55f, 0.99f);
+        MultiFluidValue fluid = itemStack.get(WWDataComponentTypes.FLUID_VALUE);
+        if (fluid == null || fluid.isEmpty()) return 0;
+        return FluidManager.getFluidState(fluid).createLegacyBlock().getBlock().defaultMapColor().col;
     }
 
     @Override
     public int getBarWidth(ItemStack itemStack) {
-        int fillLevel = 0;
-        if (itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL) != null) {
-            fillLevel = itemStack.get(WWDataComponentTypes.BUCKET_FILL_LEVEL);
-        }
+        MultiFluidValue fluid = itemStack.get(WWDataComponentTypes.FLUID_VALUE);
+        if (fluid == null || fluid.isEmpty())
+            return 0;
+
+        int fillLevel = fluid.getTotalVolume();
         float fraction = (float) fillLevel / (float) WaterInfo.PRECISION_BUCKET_CAPACITY;
         return (int) (13f * fraction);
     }
@@ -123,5 +148,4 @@ public class PrecisionBucketItem extends Item {
         level.playSound(player, pos, soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
     }
-
 }
