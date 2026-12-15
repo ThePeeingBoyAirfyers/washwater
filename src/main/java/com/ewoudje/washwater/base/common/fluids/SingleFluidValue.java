@@ -13,6 +13,7 @@ public class SingleFluidValue implements MultiFluidValue {
     private final Entry entry;
 
     SingleFluidValue(@NotNull FluidType fluidTyp, short vol) {
+        assert vol > 0;
         this.entry = new Entry(vol, fluidTyp);
     }
 
@@ -50,6 +51,7 @@ public class SingleFluidValue implements MultiFluidValue {
     @Override
     public @NotNull MultiFluidValue setFluid(@NotNull FluidType type, short value) {
         if (entry.fluidType().equals(type)) {
+            if (value == 0) return MultiFluidValue.EMPTY;
             return new SingleFluidValue(type, value);
         }
 

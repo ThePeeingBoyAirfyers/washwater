@@ -1,4 +1,4 @@
-package com.ewoudje.washwater.base.client;
+package com.ewoudje.washwater.gameplay.client;
 
 import com.ewoudje.washwater.ducks.ILevelSliceFluids;
 import net.minecraft.client.renderer.RenderType;

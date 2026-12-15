@@ -57,7 +57,6 @@ public class FluidMovement {
         short remainder = amount;
 
         for (int i = 0; i <= maxDisplacement && remainder > 0; i++) {
-            mutablePos.move(0, 1, 0);
             if (FluidUtil.isSolid(level, mutablePos)) return remainder;
             MultiFluidValue fluid = FluidUtil.getFluids(level, mutablePos);
 
@@ -70,6 +69,7 @@ public class FluidMovement {
 
             plan.put(mutablePos.asLong(), amountToBeMoved);
             remainder -= amountToBeMoved;
+            mutablePos.move(0, 1, 0);
         }
 
         return remainder;
@@ -119,11 +119,11 @@ public class FluidMovement {
         return remainder;
     }
 
-    public record DisplacementPlan(short remainder, @Nullable FluidType type, @Nullable Long2ShortMap placements) {
-        public static final DisplacementPlan EMPTY = new DisplacementPlan((short) 0, null, null);
+    public record DisplacementPlan(short remainder, FluidType type, @Nullable Long2ShortMap placements) {
+        public static final DisplacementPlan EMPTY = new DisplacementPlan((short) 0, WaterInfo.WATER_TYPE, null);
 
         public short apply(Level level) {
-            if (type == null || placements == null) return 0;
+            if (placements == null) return 0;
             short result = 0;
             BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
             for (var entry : placements.long2ShortEntrySet()) {
@@ -144,6 +144,10 @@ public class FluidMovement {
         public short fluidToBeMoved() {
             if (placements == null) return 0;
             return (short) placements.values().intStream().sum();
+        }
+
+        public boolean doesNothing() {
+            return placements == null || placements.isEmpty();
         }
     }
 }

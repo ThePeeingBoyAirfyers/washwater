@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 
@@ -87,6 +88,16 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
         public boolean isEmpty() {
             return true;
         }
+
+        @Override
+        public int hashCode() {
+            return 0;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj == this;
+        }
     };
 
     static @NotNull MultiFluidValue single(@NotNull FluidType fluidType, short volume) {
@@ -141,5 +152,8 @@ public interface MultiFluidValue extends Iterable<MultiFluidValue.Entry> {
     }
 
     record Entry(short volume, FluidType fluidType) {
+        public FluidStack asFluidStack() {
+            return new FluidStack(FluidManager.getFluidForType(fluidType), volume);
+        }
     }
 }
