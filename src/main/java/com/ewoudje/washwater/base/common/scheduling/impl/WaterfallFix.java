@@ -1,10 +1,11 @@
 package com.ewoudje.washwater.base.common.scheduling.impl;
 
-import com.mojang.logging.LogUtils;
 import com.ewoudje.washwater.base.common.WaterInfo;
 import com.ewoudje.washwater.base.common.flow.FluidRegion;
 import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
 import com.ewoudje.washwater.base.common.scheduling.FluidTickSection;
+import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.Pair;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ public class WaterfallFix {
     }
 
     public void addLate(FluidRegion origin, int x, int y, int z, MultiFluidValue fluid) {
+        if (fluid.isEmpty()) return;
         operations.add(new FluidAddOperation(x, y, z, fluid));
         ((FluidTickSection) origin).toBeTicked(x, y, z);
     }
@@ -30,13 +32,17 @@ public class WaterfallFix {
     public void apply() {
         for (var opr : operations) {
             MultiFluidValue fluids = section.getFluids(opr.x, opr.y, opr.z);
-            if (fluids.getTotalVolume() + opr.fluid().getTotalVolume() > WaterInfo.VOLUME_PER_BLOCK) {
-                LOGGER.error("Fluid Add operation applied too many fluid to a single block?");
-                continue; //TODO this happens i think when some sections are loaded and some are unloaded?
-                // But i tought mc only loads sections in columns which sound wierd?
+            MultiFluidValue toBeAdded = opr.fluid;
+            if (fluids.getTotalVolume() + toBeAdded.getTotalVolume() > WaterInfo.VOLUME_PER_BLOCK) {
+                Pair<MultiFluidValue, MultiFluidValue> pair = toBeAdded.split((short) (WaterInfo.VOLUME_PER_BLOCK - fluids.getTotalVolume()));
+                toBeAdded = pair.left();
+
+                MultiFluidValue fluidsAbove = section.getFluids(opr.x, opr.y + 1, opr.z);
+                section.setVolume(opr.x, opr.y + 1, opr.z, fluidsAbove.add(pair.right()));
             }
 
-            section.setVolume(opr.x, opr.y, opr.z, fluids.add(opr.fluid));
+            if (!toBeAdded.isEmpty())
+                section.setVolume(opr.x, opr.y, opr.z, fluids.add(toBeAdded));
         }
     }
 
