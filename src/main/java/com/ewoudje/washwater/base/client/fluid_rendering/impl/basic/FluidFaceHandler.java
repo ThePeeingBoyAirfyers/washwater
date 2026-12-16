@@ -103,7 +103,7 @@ public class FluidFaceHandler {
         ILevelSliceFluids fluids = state.getFluids();
         for (Direction dir : Direction.values()) {
             MultiFluidValue fluid = fluids.ww€getFluidFor(state.getX() + dir.getStepX(), state.getY() + dir.getStepY(), state.getZ() + dir.getStepZ());
-            heights[dir.ordinal()] = fluid.getTotalVolume() / (float) WaterInfo.VOLUME_PER_BLOCK;
+            heights[dir.ordinal()] = (fluid.getTotalVolume() / (float) WaterInfo.VOLUME_PER_BLOCK) - 0.01f;
         }
 
         MultiFluidValue fluid = fluids.ww€getFluidFor(state.getX(), state.getY(), state.getZ());
@@ -136,9 +136,9 @@ public class FluidFaceHandler {
         if (!shouldDrawFullBlockFluidSide(state.getBlockState(), state.getLevel(), state.getBlockPos(), dir, state.getFluidState(), Shapes.block()))
             return true;
         if (dir == Direction.DOWN)
-            return heights[dir.ordinal()] >= 0.9999f;
+            return heights[dir.ordinal()] >= 0.98f;
         if (dir == Direction.UP)
-            return selfHeight >= 0.9999f && heights[dir.ordinal()] > 0;
+            return selfHeight >= 0.98f && heights[dir.ordinal()] > 0;
         return heights[dir.ordinal()] > 0;
     }
 
@@ -173,7 +173,7 @@ public class FluidFaceHandler {
         MultiFluidValue fluidDiagAbove = fluids.ww€getFluidFor(state.getX() + dirA.getStepX() + dirB.getStepX(), state.getY() + 1, state.getZ() + dirA.getStepZ() + dirB.getStepZ());
         float heightDiag = fluidDiag.getTotalVolume() / (float) WaterInfo.VOLUME_PER_BLOCK;
 
-        if ((!fluidAAbove.isEmpty() && heightA >= 0.9999f) || (!fluidBAbove.isEmpty() && heightB >= 0.9999f) || (!fluidDiagAbove.isEmpty() && heightDiag >= 0.9999f))
+        if ((!fluidAAbove.isEmpty() && heightA >= 0.98f) || (!fluidBAbove.isEmpty() && heightB >= 0.98f) || (!fluidDiagAbove.isEmpty() && heightDiag >= 0.98f))
             return 1.0f;
 
         if (heightA > 0)

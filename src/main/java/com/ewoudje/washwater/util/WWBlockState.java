@@ -1,11 +1,11 @@
 package com.ewoudje.washwater.util;
 
-import com.mojang.serialization.MapCodec;
 import com.ewoudje.washwater.base.common.fluids.FluidManager;
 import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
 import com.ewoudje.washwater.ducks.IFakeRegistryObject;
 import com.ewoudje.washwater.mixin.accessors.BlockStateBase;
 import com.ewoudje.washwater.mixin.accessors.StateHolderAccessor;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
@@ -58,6 +58,11 @@ public class WWBlockState extends BlockState implements IFakeRegistryObject<Bloc
     @Override
     public int hashCode() {
         return ww€getOG().hashCode();
+    }
+
+    @Override
+    public @NotNull String toString() {
+        return "WW/" + super.toString();
     }
 
     public static boolean equals(BlockState blockState1, BlockState blockState2) {
