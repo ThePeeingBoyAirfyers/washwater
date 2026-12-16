@@ -67,9 +67,7 @@ public class WashWater {
 
         NeoForge.EVENT_BUS.addListener(WWCommand::registerServerCommand);
         NeoForge.EVENT_BUS.addListener(WWCommand::registerClientCommand);
-
-        modEventBus.addListener(BlockFluidProperties::onConfigLoading);
-        modEventBus.addListener(BlockFluidProperties::onConfigReloading);
+        NeoForge.EVENT_BUS.addListener(BlockFluidProperties::onTagsUpdated);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

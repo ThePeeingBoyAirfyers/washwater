@@ -2,9 +2,6 @@ package com.ewoudje.washwater;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.List;
-import java.util.regex.Pattern;
-
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
@@ -41,62 +38,6 @@ public class Config {
     public static final ModConfigSpec.IntValue FARM_CONSUMPTION_PER_TICK = BUILDER
             .comment("The volume of water a farm block should consume on each randomtick")
             .defineInRange("farmConsumptionPerTick", 10, 0, Integer.MAX_VALUE);
-
-    //TODO eventually upgrade this to autodetect + tag?
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> FILLABLE_BLOCKS = BUILDER
-            .comment("A list of regexes for fillable blocks")
-            .gameRestart()
-            .defineListAllowEmpty("nonFillableBlocks", List.of(
-                    ".*fence.*",
-                    ".*tulip.*",
-                    ".*coral.*",
-                    ".*torch.*",
-                    ".*pressure_plate.*",
-                    ".*button.*",
-                    ".*sign.*",
-                    ".*head.*",
-                    ".*skull.*",
-                    ".*banner.*",
-                    ".*rod.*",
-                    ".*rail.*",
-                    ".*carpet.*",
-                    ".*candle.*",
-                    ".*leaves.*",
-                    ".*leaf.*",
-                    ".*sapling.*",
-                    ".*ladder.*",
-                    "minecraft:repeater",
-                    "minecraft:comparator",
-                    "minecraft:redstone_wire",
-                    "minecraft:string",
-                    "minecraft:chain",
-                    "minecraft:string",
-                    "minecraft:seagrass",
-                    "minecraft:sea_pickle",
-                    "minecraft:pointed_dripstone",
-                    "minecraft:short_grass",
-                    "minecraft:tall_grass",
-                    "minecraft:kelp",
-                    "minecraft:bell",
-                    "minecraft:cobweb",
-                    "minecraft:sugarcane",
-                    "minecraft:deadbush",
-                    "minecraft:fern",
-                    "minecraft:sugar_cane",
-                    "minecraft:sculk_vein",
-                    "minecraft:mangrove_roots",
-                    "minecraft:.*_mushroom"
-            ), () -> ".*:vine", Config::isValidRegex);
-
-    private static boolean isValidRegex(Object o) {
-        if (!(o instanceof String s)) return false;
-        try {
-            Pattern.compile(s);
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
 
     static final ModConfigSpec SPEC = BUILDER.build();
 
