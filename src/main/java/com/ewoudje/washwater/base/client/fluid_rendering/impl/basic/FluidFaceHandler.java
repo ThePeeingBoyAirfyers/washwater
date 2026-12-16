@@ -6,11 +6,17 @@ import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
 import com.ewoudje.washwater.ducks.ILevelSliceFluids;
 import net.caffeinemc.mods.sodium.client.model.quad.ModelQuad;
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockOcclusionCache;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FluidFaceHandler {
 
+    private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
     private final float[] heights = new float[6];
     private final BlockOcclusionCache occlusionCache = new BlockOcclusionCache();
     private final FluidRenderingState state;
@@ -127,13 +133,34 @@ public class FluidFaceHandler {
     }
 
     private boolean isFullBlockFluidOccluded(Direction dir) {
-        if (!this.occlusionCache.shouldDrawFullBlockFluidSide(state.getBlockState(), state.getLevel(), state.getBlockPos(), dir, state.getFluidState(), Shapes.block()))
+        if (!shouldDrawFullBlockFluidSide(state.getBlockState(), state.getLevel(), state.getBlockPos(), dir, state.getFluidState(), Shapes.block()))
             return true;
         if (dir == Direction.DOWN)
             return heights[dir.ordinal()] >= 0.9999f;
         if (dir == Direction.UP)
             return selfHeight >= 0.9999f && heights[dir.ordinal()] > 0;
         return heights[dir.ordinal()] > 0;
+    }
+
+    private boolean shouldDrawFullBlockFluidSide(BlockState selfBlockState, BlockGetter view, BlockPos selfPos, Direction facing, FluidState fluid, VoxelShape fluidShape) {
+        if (selfBlockState.canOcclude())
+            occlusionCache.shouldDrawFullBlockFluidSide(selfBlockState, view, selfPos, facing, fluid, fluidShape);
+
+        scratchPos.set(selfPos.getX() + facing.getStepX(), selfPos.getY() + facing.getStepY(), selfPos.getZ() + facing.getStepZ());
+        BlockState otherState = view.getBlockState(scratchPos);
+        //TODO doesnt call neoforges IBlockExtension#shouldHideAdjacentFluidFace
+        if (facing == Direction.UP) {
+            return true;
+        } else if (!otherState.canOcclude()) {
+            return true;
+        } else {
+            VoxelShape otherShape = otherState.getFaceOcclusionShape(view, scratchPos, facing.getOpposite());
+            if (otherShape.isEmpty()) {
+                return true;
+            } else {
+                return otherShape != Shapes.block();
+            }
+        }
     }
 
     private float calculateCornerHeight(ILevelSliceFluids fluids, Direction dirA, Direction dirB) {
