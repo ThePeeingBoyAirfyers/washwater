@@ -34,6 +34,8 @@
     "minecraft:anvil",
     "minecraft:grindstone",
     "minecraft:conduit",
+    "minecraft:chest",
+    "minecraft:spawner",
     "minecraft:bell"
   ]
 }

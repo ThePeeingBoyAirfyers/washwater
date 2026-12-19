@@ -2,6 +2,10 @@
   "values": [
     "#minecraft:small_flowers",
     "#minecraft:tall_flowers",
-    "#minecraft:crops"
+    "#minecraft:crops",
+    "minecraft:tall_grass",
+    "minecraft:short_grass",
+    "minecraft:fern",
+    "minecraft:cocoa"
   ]
 }

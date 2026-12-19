@@ -15,6 +15,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FluidFaceHandler {
+    private static final float UPPER_CHECK = 0.98f;
+    // For water that has water above it, when higher then 820 volume it will not be rendered as having lack of water
+    private static final float UNDER_WATER_UPPER_CHECK = 0.82f;
 
     private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
     private final float[] heights = new float[6];
@@ -103,7 +106,7 @@ public class FluidFaceHandler {
         ILevelSliceFluids fluids = state.getFluids();
         for (Direction dir : Direction.values()) {
             MultiFluidValue fluid = fluids.ww€getFluidFor(state.getX() + dir.getStepX(), state.getY() + dir.getStepY(), state.getZ() + dir.getStepZ());
-            heights[dir.ordinal()] = (fluid.getTotalVolume() / (float) WaterInfo.VOLUME_PER_BLOCK) - 0.01f;
+            heights[dir.ordinal()] = (fluid.getTotalVolume() / (float) WaterInfo.VOLUME_PER_BLOCK) - 0.001f;
         }
 
         MultiFluidValue fluid = fluids.ww€getFluidFor(state.getX(), state.getY(), state.getZ());
@@ -136,9 +139,9 @@ public class FluidFaceHandler {
         if (!shouldDrawFullBlockFluidSide(state.getBlockState(), state.getLevel(), state.getBlockPos(), dir, state.getFluidState(), Shapes.block()))
             return true;
         if (dir == Direction.DOWN)
-            return heights[dir.ordinal()] >= 0.98f;
+            return heights[dir.ordinal()] >= UPPER_CHECK;
         if (dir == Direction.UP)
-            return selfHeight >= 0.98f && heights[dir.ordinal()] > 0;
+            return selfHeight >= UNDER_WATER_UPPER_CHECK && heights[dir.ordinal()] > 0;
         return heights[dir.ordinal()] > 0;
     }
 
@@ -173,7 +176,9 @@ public class FluidFaceHandler {
         MultiFluidValue fluidDiagAbove = fluids.ww€getFluidFor(state.getX() + dirA.getStepX() + dirB.getStepX(), state.getY() + 1, state.getZ() + dirA.getStepZ() + dirB.getStepZ());
         float heightDiag = fluidDiag.getTotalVolume() / (float) WaterInfo.VOLUME_PER_BLOCK;
 
-        if ((!fluidAAbove.isEmpty() && heightA >= 0.98f) || (!fluidBAbove.isEmpty() && heightB >= 0.98f) || (!fluidDiagAbove.isEmpty() && heightDiag >= 0.98f))
+        if ((!fluidAAbove.isEmpty() && heightA >= UPPER_CHECK)
+                || (!fluidBAbove.isEmpty() && heightB >= UPPER_CHECK)
+                || (!fluidDiagAbove.isEmpty() && heightDiag >= UPPER_CHECK))
             return 1.0f;
 
         if (heightA > 0)
