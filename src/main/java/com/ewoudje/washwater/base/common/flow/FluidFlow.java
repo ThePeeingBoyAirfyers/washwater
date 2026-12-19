@@ -36,7 +36,7 @@ public class FluidFlow {
             if (handleOtherFluid(selfPos.getX(), selfPos.getY() - 1, selfPos.getZ()))
                 return;
 
-            volume = equalize(selfPos, self.forFluid(type), EqualizingType.INWARD_ONLY, FlowType.EQUALIZE);
+            //TODO is this needed? volume = equalize(selfPos, self.forFluid(type), EqualizingType.INWARD_ONLY, FlowType.EQUALIZE);
 
             volume = flowDownward(volume);
 
@@ -52,6 +52,9 @@ public class FluidFlow {
 
         if (volume != self.forFluid(type))
             region.setVolume(selfPos, fluid(volume));
+
+        if (volume == 0 && !region.getFluids(selfPos.getX(), selfPos.getY() + 1, selfPos.getZ()).isEmpty())
+            ((CachedFluidRegion) region).toBeTicked(selfPos.getX(), selfPos.getY(), selfPos.getZ());
     }
 
     private int flowDownward(int volume) {

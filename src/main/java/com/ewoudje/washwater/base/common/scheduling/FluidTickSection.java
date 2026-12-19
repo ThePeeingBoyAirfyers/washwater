@@ -37,7 +37,7 @@ public class FluidTickSection extends CachedFluidRegion {
     }
 
     public static int getPhase(int x, int y, int z) {
-        return ((y & 1) | ((x & 1) << 1) | ((z & 1) << 2));
+        return ((x & 1) | ((z & 1) << 1) | ((y & 1) << 2));
     }
 
     public static int getSectionCoord(int w) {
