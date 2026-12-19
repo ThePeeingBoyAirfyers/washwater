@@ -33,6 +33,7 @@
   "client": [
     "accessors.ChunkBuilderAccessor",
     "accessors.SodiumWorldRendererAccessor",
+    "base.client.MixinBlockModelShaper",
     "base.client.MixinChunkBuilderMeshingTask",
     "base.client.MixinDebugScreenOverlay",
     "base.client.MixinFluidRendererFactory",
