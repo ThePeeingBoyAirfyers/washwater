@@ -1,4 +1,4 @@
-package com.ewoudje.washwater.mixin.base.client;
+package com.ewoudje.washwater.mixin.base.client.fake_blockstates;
 
 import com.ewoudje.washwater.ducks.IFakeRegistryObject;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

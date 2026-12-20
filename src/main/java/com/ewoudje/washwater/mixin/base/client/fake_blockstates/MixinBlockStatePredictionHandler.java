@@ -1,4 +1,4 @@
-package com.ewoudje.washwater.mixin.base.common.fake_blockstates;
+package com.ewoudje.washwater.mixin.base.client.fake_blockstates;
 
 import com.ewoudje.washwater.base.common.fluids.MultiFluidValue;
 import com.ewoudje.washwater.ducks.IUpdateServerVerifiedFluid;

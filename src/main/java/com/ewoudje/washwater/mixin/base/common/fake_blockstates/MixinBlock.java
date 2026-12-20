@@ -20,7 +20,7 @@ public class MixinBlock {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelAccessor;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z")
     )
     private static boolean moveFluidOver(LevelAccessor instance, BlockPos pos, BlockState state, int i, int j, Operation<Boolean> original, @Local(argsOnly = true, ordinal = 0) BlockState oldState) {
-        if (!oldState.getFluidState().isEmpty())
+        if (!oldState.getFluidState().isEmpty() && !(state instanceof WWBlockState))
             state = new WWBlockState(((IFluidState) oldState.getFluidState()).ww€getFluid(), state);
 
         return original.call(instance, pos, state, i, j);

@@ -22,9 +22,6 @@
     "base.common.fake_blockstates.MixinIdMapper",
     "base.common.fake_blockstates.MixinMappedRegistry",
     "base.common.fake_blockstates.MixinServerCommonPacketListenerImpl",
-    "base.common.fake_blockstates.eqfix.MixinBlock",
-    "base.common.fake_blockstates.eqfix.MixinLevel",
-    "base.common.fake_blockstates.eqfix.MixinRedStoneWireBlock",
     "content.common.MixinBubbleColumnBlock",
     "content.common.MixinBucketItem",
     "content.common.MixinFarmBlock",
@@ -33,13 +30,13 @@
   "client": [
     "accessors.ChunkBuilderAccessor",
     "accessors.SodiumWorldRendererAccessor",
-    "base.client.MixinBlockModelShaper",
+    "base.client.fake_blockstates.MixinBlockModelShaper",
     "base.client.MixinChunkBuilderMeshingTask",
     "base.client.MixinDebugScreenOverlay",
     "base.client.MixinFluidRendererFactory",
     "base.client.MixinLevelSlice",
-    "base.common.fake_blockstates.MixinBlockStatePredictionHandler",
-    "base.common.fake_blockstates.MixinClientLevel"
+    "base.client.fake_blockstates.MixinBlockStatePredictionHandler",
+    "base.client.fake_blockstates.MixinClientLevel"
   ],
   "injectors": {
     "defaultRequire": 1

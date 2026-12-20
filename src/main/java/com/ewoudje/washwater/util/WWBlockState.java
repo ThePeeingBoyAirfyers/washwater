@@ -20,6 +20,7 @@ public class WWBlockState extends BlockState implements IFakeRegistryObject<Bloc
 
     public WWBlockState(MultiFluidValue iFluid, BlockState iOg) {
         super(iOg.getBlock(), ((StateHolderAccessor) iOg).getValues(), (MapCodec<BlockState>) ((StateHolderAccessor) iOg).getPropertiesCodec());
+        assert !(iOg instanceof WWBlockState);
 
         this.og = iOg;
         this.fluid = iFluid;
