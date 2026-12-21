@@ -36,6 +36,7 @@
     "minecraft:conduit",
     "minecraft:chest",
     "minecraft:spawner",
-    "minecraft:bell"
+    "minecraft:bell",
+    "minecraft:ladder"
   ]
 }
